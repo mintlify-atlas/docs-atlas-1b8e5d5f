@@ -1,0 +1,266 @@
+---
+title: "Preferences and Settings"
+description: "Complete reference for all user-configurable settings in The Battle for Wesnoth, including display, audio, gameplay, and advanced preferences."
+---
+
+Wesnoth stores all user preferences in a single configuration file that persists between sessions. Most settings are accessible through the in-game Preferences menu; a smaller set of advanced preferences are also exposed through that same dialog under the Advanced tab.
+
+## Accessing preferences
+
+Open the Preferences menu from any of these locations:
+
+- **Title screen** — click the gear icon or use the keyboard shortcut
+- **In-game** — press `Ctrl+P` (macOS: `Cmd+,`)
+- **Main menu** — select Preferences from the top menu bar
+
+The dialog is divided into tabs: **Display**, **Sound**, **Gameplay**, **Advanced**, and **Hotkeys**.
+
+---
+
+## Display settings
+
+<Note>
+Changes to resolution and fullscreen mode take effect immediately. Zoom (pixel scale) changes apply without restarting.
+</Note>
+
+| Setting | Preference key | Description |
+|---------|---------------|-------------|
+| Resolution | `xresolution` / `yresolution` | Width and height of the game window in pixels |
+| Fullscreen | `fullscreen` | Run the game in fullscreen mode |
+| Maximized | `maximized` | Start the window maximized |
+| Pixel scale | `pixel_scale` | Integer multiplier applied to the rendered output (e.g., 2 = 2× zoom) |
+| Auto pixel scale | `auto_pixel_scale` | Automatically choose a pixel scale based on window size |
+| VSync | `vsync` | Lock the frame rate to the display refresh rate |
+| Max FPS | `refresh_rate` | Maximum frames per second if VSync is disabled |
+| Show FPS | (command-line only) | Display a real-time FPS counter in the corner |
+| Tile size | `tile_size` | Hex tile size in pixels; controls zoom level |
+| Floating labels | `floating_labels` | Show damage numbers and status labels on the map |
+| Animate map | `animate_map` | Play terrain animations (e.g., windmills, fire) |
+| Animate water | `animate_water` | Play water tile animations |
+| Unit standing animations | `unit_standing_animations` | Play idle standing animations on units |
+| Idle animation rate | `idle_anim_rate` | How frequently idle animations play |
+| GUI theme | `gui2_theme` | Visual theme for dialogs and panels |
+| Game theme | `theme` | WML-based theme for the in-game HUD layout |
+| Show tips | `show_tips` | Show tip-of-the-day panel on the title screen |
+
+### Minimap settings
+
+| Setting | Preference key | Description |
+|---------|---------------|-------------|
+| Draw terrain | `minimap_draw_terrain` | Show terrain types on the minimap |
+| Draw units | `minimap_draw_units` | Show unit positions on the minimap |
+| Draw villages | `minimap_draw_villages` | Show village positions on the minimap |
+| Movement color coding | `minimap_movement_coding` | Color units by side (ally/enemy/own) instead of unit color |
+| Terrain color coding | `minimap_terrain_coding` | Use simplified color coding by terrain type |
+
+---
+
+## Audio settings
+
+| Setting | Preference key | Description |
+|---------|---------------|-------------|
+| Music enabled | `music` | Enable or disable all music |
+| Music volume | `music_volume` | Music playback volume (0–100) |
+| Sound effects enabled | `sound` | Enable or disable game sound effects |
+| Sound volume | `sound_volume` | Sound effect volume (0–100) |
+| UI sounds | `ui_sound` | Play sounds when interacting with UI elements |
+| UI volume | `ui_volume` | Volume for UI interaction sounds (0–100) |
+| Turn bell | `turn_bell` | Play a bell sound when your turn begins |
+| Bell volume | `bell_volume` | Volume for the turn bell |
+| Message bell | `message_bell` | Play a sound when a chat message arrives |
+| Stop music in background | `stop_music_in_background` | Pause music when Wesnoth loses focus |
+| Sample rate | `sample_rate` | Audio output sample rate in Hz |
+| Sound buffer size | `sound_buffer_size` | Audio buffer size; increase if you hear crackling |
+
+---
+
+## Gameplay settings
+
+| Setting | Preference key | Description |
+|---------|---------------|-------------|
+| Confirm end turn | `confirm_end_turn` | Show a confirmation dialog when ending your turn with actions remaining |
+| Show enemy moves | `show_enemy_orb` | Highlight hexes reachable by enemy units |
+| Show grid | `grid` | Overlay a hex grid on the map |
+| Skip AI moves | `skip_ai_moves` | Skip move animations during AI turns |
+| Skip multiplayer replay | `skip_mp_replay` | Skip catch-up animations when joining an in-progress game |
+| Show side colors | `show_side_colors` | Draw a team-colored circle beneath each unit |
+| Ally sighted interrupts | `ally_sighted_interrupts` | Pause unit movement when an ally spots an enemy |
+| Disable auto moves | `disable_auto_moves` | Prevent units from automatically continuing multi-turn moves |
+| Enable planning mode on start | `enable_planning_mode_on_start` | Open the whiteboard planning mode automatically |
+| Hide whiteboard | `hide_whiteboard` | Hide teammate whiteboard plans on the map |
+| Turn dialog | `turn_dialog` | Show a dialog and blindfold between turns in hotseat play |
+| Blindfold replay | `blindfold_replay` | Hide the map until you have been assigned a side in online multiplayer |
+| Save replays | `save_replays` | Automatically save a replay file after each game |
+| Auto save max | `auto_save_max` | Number of autosave files to keep before overwriting old ones |
+| Chat lines | `chat_lines` | Number of in-game chat lines to display simultaneously |
+| Chat timestamp | `chat_timestamp` | Show timestamps next to in-game chat messages |
+| Turbo mode | `turbo` | Accelerate all animations (hold Shift during play for temporary turbo) |
+| Turbo speed | `turbo_speed` | Multiplier applied to animation speed in turbo mode |
+| Scroll speed | `scroll` | How fast the map scrolls when using keyboard arrows or edge scrolling |
+| Scroll threshold | `scroll_threshold` | Distance from the window edge (pixels) that triggers mouse-edge scrolling |
+
+### Orb colors
+
+Unit status orbs appear above units on the map. Each state has an independently configurable color.
+
+| Orb | Preference key | Default state shown |
+|-----|---------------|---------------------|
+| Unmoved | `unmoved_orb_color` | Unit has not yet moved or attacked |
+| Partial | `partial_orb_color` | Unit has moved but can still attack |
+| Moved | `moved_orb_color` | Unit has used all actions |
+| Ally | `ally_orb_color` | Allied unit |
+| Enemy | `enemy_orb_color` | Enemy unit |
+
+Enable or disable individual orbs with `show_unmoved_orb`, `show_partial_orb`, `show_moved_orb`, `show_ally_orb`, `show_enemy_orb`, `show_disengaged_orb`.
+
+---
+
+## Advanced preferences
+
+Advanced preferences are accessible in-game at **Preferences → Advanced**. They are stored in the same preferences file as all other settings.
+
+| Setting | Preference key | Type | Default | Description |
+|---------|---------------|------|---------|-------------|
+| Compress saved games | `compress_saves` | combo | `gzip` | Compression format for save files: `gzip` (default, fast), `bzip2` (best compression, slow), or `none` (plain text) |
+| Show icons in Add-ons manager | `addon_icons` | boolean | yes | Download and display icons in the add-ons list; disable to save bandwidth |
+| Confirm deleting saves | `ask_delete` | boolean | yes | Show a confirmation dialog before deleting a save file |
+| Mouse scrolling | `mouse_scrolling` | boolean | yes | Scroll the map when the mouse cursor reaches the window edge |
+| Middle-click scrolling | `middle_click_scrolls` | boolean | yes | Scroll the map by holding and dragging with the middle mouse button |
+| Keep scrolling when mouse leaves window | `scroll_when_mouse_outside` | boolean | yes | Continue edge-scrolling when the cursor moves outside the window |
+| Show combat | `show_combat` | boolean | yes | Animate combat sequences; disable for faster resolution |
+| Auto-open whisper windows in lobby | `lobby_auto_open_whisper_windows` | boolean | yes | Automatically open a new chat tab when sending a whisper |
+| Follow unit actions | `scroll_to_action` | boolean | yes | Scroll the map to a unit when it takes an action |
+| Chat message aging | `chat_message_aging` | int | 20 | Minutes before clearing an in-game chat message (0 to disable) |
+| Use 12-hour clock format | `use_twelve_hour_clock_format` | boolean | no | Display times in 12-hour (AM/PM) format |
+| Confirm loading saves from a different version | `confirm_load_save_from_different_version` | boolean | yes | Warn before loading a save file created with a different Wesnoth version |
+| Show all unit types in help | `show_all_units_in_help` | boolean | no | Show every unit type in the help browser, not only encountered ones (requires restart) |
+| Editor recent files limit | `editor_max_recent_files` | int (1–64) | 10 | Maximum entries in the editor Recent Files menu |
+| Show color cursors | `color_cursors` | boolean | yes | Use colored mouse cursors instead of monochrome ones |
+| Allow damage calculation with Monte Carlo simulation | `damage_prediction_allow_monte_carlo_simulation` | boolean | yes | Use statistical simulation in the damage prediction window instead of exact probabilities |
+| Show deprecation messages in-game | `show_deprecation` | boolean | no | Show WML/Lua deprecation warnings in the in-game chat area |
+| Font size scale | `font_scale` | int (80–150) | 100 | Scale all text up or down (percent). Scaling above 100 may cause sidebar clipping |
+| Server disconnect timeout | `keepalive_timeout` | int (10–300) | 10 | Seconds before detecting a dropped multiplayer server connection; log out and back in to apply changes |
+| Show missed attack indicator | `show_attack_miss_indicator` | boolean | no | Display a visual indicator above a defender when an attack misses |
+| SIMD acceleration | `simd_enabled` | boolean | yes | Use SSE2/NEON hardware acceleration for image processing; disable if you see graphical glitches |
+
+---
+
+## User data directory
+
+Wesnoth stores save files, replays, add-ons, logs, and the preferences file in a platform-specific user data directory.
+
+<Tabs>
+  <Tab title="Linux">
+    ```
+    ~/.local/share/wesnoth/<version>/
+    ```
+
+    Subdirectories:
+
+    | Path | Contents |
+    |------|----------|
+    | `saves/` | Save game files |
+    | `replays/` | Replay files |
+    | `data/add-ons/` | Installed add-ons |
+    | `logs/` | Log files |
+    | `preferences` | Preferences file (plain text WML) |
+
+    The cache directory defaults to `~/.cache/wesnoth/`.
+
+    Override with `--userdata-dir <path>` on the command line.
+  </Tab>
+  <Tab title="macOS">
+    ```
+    ~/Library/Application Support/Wesnoth_<version>/
+    ```
+
+    Subdirectories:
+
+    | Path | Contents |
+    |------|----------|
+    | `saves/` | Save game files |
+    | `replays/` | Replay files |
+    | `data/add-ons/` | Installed add-ons |
+    | `logs/` | Log files |
+    | `preferences` | Preferences file |
+
+    Override with `--userdata-dir <path>` on the command line.
+  </Tab>
+  <Tab title="Windows">
+    ```
+    %APPDATA%\Wesnoth<version>\
+    ```
+    or typically:
+    ```
+    C:\Users\<username>\AppData\Roaming\Wesnoth<version>\
+    ```
+
+    Subdirectories:
+
+    | Path | Contents |
+    |------|----------|
+    | `saves\` | Save game files |
+    | `replays\` | Replay files |
+    | `data\add-ons\` | Installed add-ons |
+    | `logs\` | Log files |
+    | `preferences` | Preferences file |
+
+    The cache defaults to the same directory. Override with `--userdata-dir <path>`.
+  </Tab>
+</Tabs>
+
+To print the exact path used by your installation, run:
+
+```bash
+wesnoth --userdata-path
+```
+
+---
+
+## Resetting preferences
+
+<Warning>
+Deleting or editing the preferences file manually will reset all settings to defaults, including hotkey customizations, server history, and campaign progress tracking.
+</Warning>
+
+<Steps>
+  <Step title="Locate the preferences file">
+    Find the `preferences` file inside your user data directory (see paths above). It is a plain-text WML file with no file extension.
+  </Step>
+  <Step title="Back up the file">
+    Copy the file to a safe location before making changes, in case you want to restore specific settings later.
+  </Step>
+  <Step title="Delete or edit the file">
+    To reset all settings: delete the file. Wesnoth will recreate it with defaults on next launch.
+
+    To reset only specific settings: open the file in a text editor and remove or correct the relevant key-value pairs.
+  </Step>
+  <Step title="Restart Wesnoth">
+    Launch the game. The preferences file will be regenerated with default values for any missing keys.
+  </Step>
+</Steps>
+
+<Tip>
+You can also use the `--userdata-dir` flag to point Wesnoth at a separate directory, which lets you run a clean configuration without touching your main profile.
+</Tip>
+
+---
+
+## Command-line options
+
+Several preference-related values can be overridden at launch without modifying the preferences file. These overrides apply only for that session.
+
+| Flag | Description |
+|------|-------------|
+| `--resolution WxH` | Set screen resolution, e.g., `--resolution 1920x1080` |
+| `--fullscreen` / `-f` | Start in fullscreen mode |
+| `--windowed` / `-w` | Start in windowed mode |
+| `--max-fps N` | Cap the frame rate (1–1000) |
+| `--nomusic` | Disable music |
+| `--nosound` | Disable all audio |
+| `--userdata-dir <path>` | Override the user data directory |
+| `--userdata-path` | Print the user data path and exit |
+| `--usercache-dir <path>` | Override the cache directory |
+| `--language <code>` | Use a specific language for this session (e.g., `fr_FR`) |
+| `--noaddons` | Disable loading of all add-ons |
+| `--nocache` | Disable game data caching |

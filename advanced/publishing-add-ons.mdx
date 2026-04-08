@@ -1,0 +1,292 @@
+---
+title: "Publishing Add-ons"
+description: How to package and publish add-ons to the Wesnoth add-on server, including the .pbl file format, directory structure, versioning, and upload process.
+---
+
+Wesnoth has a built-in add-on server that lets you publish your content directly from the game client. This page covers everything you need to go from a working add-on to a published, versioned release that other players can install with one click.
+
+## Add-on directory structure
+
+Every add-on lives in a single directory inside your Wesnoth user data folder. The directory name becomes the add-on's identifier on the server.
+
+```
+~/.local/share/wesnoth/<version>/data/add-ons/
+└── my_addon/
+    ├── _main.cfg          # Required entry point
+    ├── my_addon.pbl       # Package description (required for upload)
+    ├── maps/
+    │   └── my_map.map
+    ├── units/
+    │   └── my_unit.cfg
+    ├── scenarios/
+    │   └── scenario_01.cfg
+    ├── images/
+    │   └── icon.png
+    └── sounds/
+```
+
+<Note>
+The directory name must match the `name=` field in your `.pbl` file exactly (case-sensitive). The server uses this to identify your add-on for updates.
+</Note>
+
+### The `_main.cfg` entry point
+
+`_main.cfg` is the first file Wesnoth loads from your add-on directory. It must define the top-level WML tags for your content — `[campaign]`, `[era]`, `[multiplayer]`, `[modification]`, etc. — and include any other files your add-on needs.
+
+```cfg
+# my_addon/_main.cfg
+#textdomain wesnoth-my_addon
+
+# Load unit definitions
+{~add-ons/my_addon/units}
+
+# Load the scenario
+{~add-ons/my_addon/scenarios/scenario_01.cfg}
+
+[campaign]
+    id=my_addon
+    name= _ "My Campaign"
+    description= _ "A short campaign."
+    icon=images/campaign_icon.png
+    image=images/campaign_image.png
+    first_scenario=scenario_01
+[/campaign]
+```
+
+Use `{~add-ons/my_addon/...}` (with the tilde) for user-data paths. Use `{add-ons/my_addon/...}` (without tilde) if the add-on is installed in the system data directory.
+
+## The `.pbl` file
+
+The `.pbl` file (PackageBinaryList) is a plain WML text file that describes your add-on for the server. The filename must be `<addon_directory_name>.pbl` — for example, `my_addon/my_addon.pbl`.
+
+The schema is defined in `data/schema/pbl.cfg`:
+
+```cfg
+title="My Campaign"
+version="1.0.0"
+author="YourName"
+description="A short single-player campaign set in the Age of Chaos."
+icon=images/icon.png
+type=campaign
+tags=campaign,scenario
+dependencies=""
+```
+
+### Required fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `title` | string | Display name shown in the add-on manager. This is what players see in lists and search results. |
+| `version` | version | Version string matching the pattern `\d+\.\d+.*` (e.g. `1.0.0`, `1.2.3`, `2.0.0-beta`). |
+| `author` | string | Your name or username. |
+| `description` | string | Short description of the add-on shown in the add-on manager. |
+
+### Optional fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `icon` | string | Path to an image file used as the add-on's icon in the manager. Relative to the add-on root. |
+| `type` | addon_type | The add-on category (see [Add-on types](#add-on-types) below). |
+| `tags` | string | Comma-separated tags for search and filtering. |
+| `dependencies` | string | Comma-separated list of add-on `name=` values this add-on requires. |
+| `core` | string | The core (game data set) this add-on targets. Only applicable when `type` is not `core`. |
+| `forum_auth` | bool | If `yes`, use forum account authentication instead of a passphrase. Enables `primary_authors` and `secondary_authors`. |
+| `passphrase` | string | Secret passphrase used to authenticate uploads. Required when `forum_auth=no` (the default). |
+| `email` | email | Contact email. Only used when `forum_auth=no`. |
+| `primary_authors` | string list | Forum usernames of primary authors. Only used when `forum_auth=yes`. |
+| `secondary_authors` | string list | Forum usernames of secondary authors. Only used when `forum_auth=yes`. |
+
+### `[feedback]` tag
+
+Link your add-on to a forum thread for player feedback:
+
+```cfg
+[feedback]
+    topic_id=12345
+[/feedback]
+```
+
+The `topic_id` is the numeric ID from the Wesnoth forums URL (e.g. `https://forums.wesnoth.org/viewtopic.php?t=12345`).
+
+### `[translation]` tags
+
+Provide translated titles and descriptions for the add-on manager:
+
+```cfg
+[translation]
+    language=fr
+    title="Ma Campagne"
+    description="Une courte campagne solo dans l'Âge du Chaos."
+[/translation]
+```
+
+## Add-on types
+
+The `type=` field in the `.pbl` controls how the add-on is categorized on the server (from `data/schema/pbl.cfg`):
+
+| Type | Description |
+|------|-------------|
+| `campaign` | Single-player campaign. |
+| `scenario` | Standalone scenario (SP or MP). |
+| `campaign_sp_mp` | Campaign playable both SP and MP. |
+| `campaign_mp` | Multiplayer campaign. |
+| `era` | Multiplayer era with factions. |
+| `faction` | Additional factions for an existing era. |
+| `map_pack` | Collection of multiplayer maps. |
+| `mod_mp` | Multiplayer modification. |
+| `media` | Art, music, or other assets (no gameplay). |
+| `theme` | UI theme. |
+| `core` | Full game data replacement. |
+| `other` | Does not fit another category. |
+
+## Version numbering
+
+Use semantic versioning: `MAJOR.MINOR.PATCH`. Increment the components as follows:
+
+- **MAJOR** — Breaking changes or major new content that is incompatible with saves from previous versions.
+- **MINOR** — New content or features that do not break existing saves.
+- **PATCH** — Bug fixes, typos, balance tweaks.
+
+```
+1.0.0    Initial release
+1.0.1    Fixed typo in dialogue
+1.1.0    Added new scenario
+2.0.0    Complete rewrite, old saves incompatible
+```
+
+<Tip>
+Include the Wesnoth version your add-on targets in the version string if needed, e.g. `1.2.3+1.18`. Some add-on managers display this to help users find compatible versions.
+</Tip>
+
+## Icons and thumbnails
+
+The `icon=` field points to an image that appears next to your add-on in the manager list. Follow these guidelines:
+
+- Recommended size: **72×72 pixels** (the manager scales larger images down).
+- Format: PNG with transparency.
+- Content: A distinctive visual that represents your add-on's theme.
+- Path: Relative to the add-on root directory, e.g. `images/icon.png`.
+
+For campaign add-ons, `image=` in the `[campaign]` WML tag controls the larger campaign selection image (typically 400×200 pixels).
+
+## Dependencies between add-ons
+
+If your add-on requires another to be installed, list it in `dependencies=`:
+
+```cfg
+dependencies="my_era,my_units_pack"
+```
+
+The values must match the `name=` field (directory name) of the required add-ons exactly. The add-on manager will prompt players to install dependencies automatically when they install your add-on.
+
+<Warning>
+The `dependencies=` field only triggers a prompt — it does not enforce that dependencies are loaded in the correct order. Use `[load_resource]` or preprocessor includes in `_main.cfg` for load-order guarantees.
+</Warning>
+
+## Minimal `.pbl` examples
+
+<CodeGroup>
+
+```cfg campaign.pbl
+title="Shadows of the Northlands"
+version="1.0.0"
+author="YourForumName"
+description="A 10-scenario campaign following a band of outlaws through the northern wilds."
+icon=images/icon.png
+type=campaign
+tags=campaign,northlands,orcs
+passphrase="change_this_before_uploading"
+email="you@example.com"
+
+[feedback]
+    topic_id=54321
+[/feedback]
+```
+
+```cfg era.pbl
+title="Age of Iron Era"
+version="1.2.0"
+author="YourForumName"
+description="Two new factions: the Iron Legion (heavy infantry) and the Shadow Rangers (skirmishers)."
+icon=images/era_icon.png
+type=era
+tags=era,multiplayer,factions
+passphrase="change_this_before_uploading"
+email="you@example.com"
+```
+
+```cfg map-pack.pbl
+title="Northern Borderlands Map Pack"
+version="2.1.0"
+author="YourForumName"
+description="Six multiplayer maps set in frozen northern terrain. 2–4 players."
+icon=images/mappack_icon.png
+type=map_pack
+tags=map_pack,multiplayer,snow,2p,4p
+dependencies="default_era"
+passphrase="change_this_before_uploading"
+email="you@example.com"
+```
+
+</CodeGroup>
+
+## Uploading to the add-on server
+
+<Steps>
+  <Step title="Prepare your add-on">
+    Make sure `_main.cfg` loads all your content correctly and the `.pbl` file has all required fields filled in. Test the add-on locally before uploading.
+  </Step>
+  <Step title="Set your passphrase">
+    In your `.pbl` file, set `passphrase=` to a secret string you will remember. This passphrase authenticates future updates. **Do not share it.** If you use `forum_auth=yes`, skip this step and list your forum username in `primary_authors=` instead.
+  </Step>
+  <Step title="Open the add-on manager">
+    From the Wesnoth main menu, select **Add-ons**. Click **Upload an add-on** (or **Manage your add-ons** if you have uploaded before).
+  </Step>
+  <Step title="Select your add-on">
+    Choose your add-on directory from the list. Wesnoth reads the `.pbl` file and shows a confirmation dialog with the title, version, and description.
+  </Step>
+  <Step title="Confirm and upload">
+    Click **Upload**. Wesnoth connects to the add-on server and uploads your content. A progress dialog shows the transfer status.
+  </Step>
+  <Step title="Verify">
+    After upload, search for your add-on in the manager list to confirm it appears correctly. Download it in a clean user-data directory to test that the installed version works.
+  </Step>
+</Steps>
+
+## Updating an existing add-on
+
+To push an update:
+
+<Steps>
+  <Step title="Increment the version">
+    Update `version=` in your `.pbl` file. The server rejects uploads where the version is the same as or older than the current published version.
+  </Step>
+  <Step title="Use the same passphrase">
+    The passphrase in your `.pbl` must match the one used for the original upload. The server uses this to verify you own the add-on. If you lose the passphrase, you must contact the Wesnoth forums for administrator help.
+  </Step>
+  <Step title="Upload">
+    Follow the same upload steps as the initial release. The server will replace the existing version with your new one.
+  </Step>
+</Steps>
+
+<Note>
+The add-on server keeps only the latest version of each add-on. Players who installed an older version will see an update notification in the manager.
+</Note>
+
+## The add-on passphrase
+
+The passphrase is the only authentication mechanism for non-forum-auth uploads. Keep it secure:
+
+- Store it in your `.pbl` file, but do not commit that file to public version control.
+- If you want to share development with others, use `forum_auth=yes` and add their forum usernames to `primary_authors=` or `secondary_authors=`.
+- The passphrase is sent to the server over an unencrypted connection — do not reuse passwords from other services.
+
+If you prefer forum-based authentication (recommended for collaborative projects):
+
+```cfg
+forum_auth=yes
+primary_authors="YourForumUsername"
+secondary_authors="ContributorUsername,AnotherContributor"
+```
+
+Both primary and secondary authors can upload updates. Only primary authors can change the author list.

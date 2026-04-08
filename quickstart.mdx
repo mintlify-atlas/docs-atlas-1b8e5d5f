@@ -1,80 +1,193 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quickstart: Your First Battle"
+description: "A step-by-step guide for new players — from launching Wesnoth to completing your first scenario. Covers the main menu, the hex grid, moving and attacking, the combat log, saving, and more."
 ---
 
-## Get started in three steps
+This guide walks you through your first Wesnoth session. You'll learn how to navigate the main menu, run the built-in tutorial, understand the hex grid, take your first turn, read the combat results, and save your progress.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+Wesnoth is designed to be learned by playing. The built-in tutorial is an actual game scenario that teaches controls interactively — it is the best starting point for brand-new players.
+</Note>
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Launch Wesnoth and navigate the main menu">
+    Start Wesnoth. The main screen displays a column of buttons called the **Main Menu**. All buttons require mouse interaction.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    The key buttons you'll use first:
 
-### Step 2: Deploy your changes
+    - **Language** — Set your language before doing anything else. Select your language and click **OK**.
+    - **Tutorial** — Starts the interactive tutorial scenario (recommended for new players).
+    - **Campaign** — Begins a campaign: a sequence of connected scenarios with a storyline.
+    - **Multiplayer** — Play single scenarios against human or AI opponents online or locally.
+    - **Load** — Load a previously saved game.
+    - **Add-ons** — Browse the community content server for extra campaigns, eras, and maps.
+    - **Preferences** — Adjust graphics, sound, and hotkey settings.
+    - **Help** — Opens the integrated in-game help system with detailed unit and gameplay reference.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Tip>
+    There is a **"Tome of Wesnoth"** tip displayed at the bottom of the main menu. Use the **Next** and **Previous** buttons to cycle through gameplay tips while you're getting started.
+    </Tip>
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Start the tutorial scenario">
+    Click **Tutorial** from the main menu. The tutorial is a real but basic scenario: you play the role of the prince **Konrad** or the princess **Li'sar**, learning from the Elder Mage **Delfador**. Winning or losing is not the point — absorbing the controls is.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    When the scenario loads, pay attention to the **Objectives** pop-up that appears. Read it carefully. Most scenarios display their victory and defeat conditions here. In the tutorial, your goal is simply to follow Delfador's instructions.
 
-### Step 3: Go live
+    The game screen has three main areas:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    - **Map** — the large hex grid in the center where all action takes place.
+    - **Top bar** — shows turn counter, your gold, villages controlled, total units, upkeep, income, and time.
+    - **Right panel** — shows a scaled minimap, current hex info (position, defense rating, movement cost), time of day indicator, the selected unit's profile, and the **End Turn** button.
+  </Step>
+
+  <Step title="Understand the hex grid">
+    Every location on the map is a **hexagon** (hex). Six hexes surround each hex, giving units six potential directions of movement or attack.
+
+    Key concepts of the hex grid:
+
+    **Terrain matters.** Each terrain type has a **defense rating** — the chance that a unit in that hex will avoid being hit. A unit in a castle or village is harder to hit than one on open grassland. Elves in forest have high defense; cavalry on roads move fast but are exposed.
+
+    **Movement points.** Each unit has a number of movement points per turn. Moving onto different terrain costs different amounts. Forests and mountains cost more movement points than roads or grassland. Unreachable hexes are dimmed when you select a unit.
+
+    **Zone of Control (ZOC).** Every unit of level 1 or higher controls the six hexes adjacent to it. An enemy that moves into a hex adjacent to your unit is forced to stop — it cannot continue moving that turn. Level 0 units do not generate a Zone of Control.
+
+    **Attack range.** Melee attacks require your unit to be adjacent (one hex away) from the enemy. Ranged attacks (bows, spells) can be used from any adjacent hex — the same distance — but the enemy retaliates with a ranged attack in return.
+
+    <Info>
+    Press number keys **2–7** after clicking a unit to highlight which hexes it can reach in that many turns, not just the current turn.
+    </Info>
+  </Step>
+
+  <Step title="Select a unit and see its movement range">
+    Click on one of your units. The map will dim all hexes that the unit **cannot** reach this turn, leaving its reachable hexes lit. Hover over any lit hex to see:
+
+    - The **path** your unit will take to reach it.
+    - The unit's **defense rating** on that hex (shown as a percentage).
+    - If the destination takes more than one turn, the **number of turns** required.
+
+    Each unit has an **orb** on top of its energy bar:
+
+    | Orb color | Meaning |
+    |-----------|---------|
+    | Green | Unit hasn't moved this turn |
+    | Yellow | Unit has moved but can still move or attack |
+    | Red | Unit has used all movement and attacks, or you ended its turn |
+    | Red + yellow | Unit has attacked but can still move |
+    | Blue | Allied unit you do not control |
+    | None | Enemy unit |
+
+    To cancel a selection without moving, right-click anywhere on the map (Command-click on Mac), or click a different unit.
+  </Step>
+
+  <Step title="Move your unit">
+    Click on a lit hex to move the selected unit there. The unit animates along its path and stops at the destination.
+
+    If you click a hex beyond the unit's current-turn range, the unit moves as far as it can this turn and enters **goto mode** — it will continue toward the destination on subsequent turns automatically. You can cancel or redirect a goto at the start of your next turn.
+
+    **Capturing villages:** If your unit moves onto a neutral or enemy-controlled village, it takes ownership and its movement ends for that turn. Villages are important — each one you control generates **2 gold per turn** in income, which you use to recruit more units.
+
+    <Tip>
+    At the start of a scenario, it usually pays to fan out your units and capture as many nearby villages as quickly as possible, before the enemy claims them.
+    </Tip>
+  </Step>
+
+  <Step title="Attack an enemy unit">
+    To attack, move a unit adjacent to an enemy unit. Then click on your unit (it should still be selected), then click on the enemy you want to attack. A **fight dialog** appears showing your available weapons.
+
+    **Choose your weapon carefully:**
+
+    - **Melee attacks** (swords, spears, axes) require adjacency — the enemy retaliates with their melee weapon.
+    - **Ranged attacks** (bows, magic) — the enemy retaliates with their ranged weapon.
+    - If the enemy has no weapon of the matching type, they **cannot retaliate**.
+
+    Attack types include **Blade**, **Piercing**, **Impact**, **Cold**, **Fire**, and **Arcane**. Each unit has resistances and vulnerabilities to these types — using the right type against the right enemy substantially increases your kill chance.
+
+    Damage notation like **5×4** means 5 damage per hit with 4 strikes per exchange. Hit probability is determined by the defender's terrain defense rating.
+
+    Click **Damage Calculations** in the fight dialog to see the probability that the attacker or defender will be killed before committing to the attack.
+
+    **Time of day** also affects damage:
+    - **Lawful** units (most humans) deal +25% damage during morning and afternoon, −25% at night.
+    - **Chaotic** units (orcs, undead) deal +25% damage at night, −25% during the day.
+    - **Neutral** units are unaffected.
+    - **Liminal** units deal −25% during both full day and full night phases.
+  </Step>
+
+  <Step title="Read the combat log">
+    After each exchange, the game shows the result: how many times each side hit, how much damage was dealt, and the current HP of each unit.
+
+    Watch the unit's energy bar — it depletes as the unit takes damage. If HP drops to zero, the unit is **killed** and removed from the map permanently for that scenario (in campaigns, it does not carry to the next scenario).
+
+    **Experience points (XP)** are awarded after combat:
+
+    | Enemy level | Kill bonus | Survive-without-kill bonus |
+    |-------------|------------|---------------------------|
+    | 0 | 4 XP | 0 XP |
+    | 1 | 8 XP | 1 XP |
+    | 2 | 16 XP | 2 XP |
+    | 3 | 24 XP | 3 XP |
+
+    When a unit accumulates enough XP, it **advances a level** and becomes more powerful. In campaigns, leveled-up units carry over between scenarios and become the backbone of your army.
+
+    <Tip>
+    To build a strong campaign army, try to have lower-level units deal the killing blow against enemies rather than your highest-level units. Kills give the most XP, so cede them to units that need advancement most.
+    </Tip>
+  </Step>
+
+  <Step title="End your turn">
+    Once you've moved and attacked with all units you want to act this turn, click the **End Turn** button in the lower-right corner of the screen (or press **Enter**).
+
+    The enemy then takes its turn. You cannot take any action while the enemy is moving.
+
+    When the enemy finishes, your new turn begins. Units with a **green orb** are ready to act. Units in villages or adjacent to friendly healers automatically recover hitpoints at the start of your turn (up to 8 HP per turn from a village; resting without moving or fighting restores 2 HP).
+
+    **Gold income** is collected at the start of each turn: you receive 2 gold per turn base, plus 2 gold for each village you control, minus upkeep (equal to the sum of levels of all your non-loyal units, minus the number of villages you hold).
+  </Step>
+
+  <Step title="Recruit units (campaigns)">
+    In the tutorial and campaigns, you'll need to recruit new units to build your army. Your **leader** (shown with a gold crown icon) starts on a **keep** — a special castle hex. While your leader is on a keep and you have vacant castle hexes adjacent to it:
+
+    1. Press **Ctrl+R**, or right-click an empty castle hex and select **Recruit**.
+    2. A list of available unit types and their gold costs appears (typically 10–20 gold each).
+    3. Select a unit to recruit it. It appears on an empty castle hex.
+
+    In later scenarios within a campaign, you can also **recall** experienced units from previous scenarios. Right-click an empty castle hex and select **Recall**. Recalling costs 20 gold per unit; the unit arrives with full HP and retains its level and XP.
+
+    <Note>
+    You cannot move or attack with a unit on the same turn you recruit or recall it.
+    </Note>
+  </Step>
+
+  <Step title="Save and load your game">
+    Wesnoth saves your game automatically at the start of each scenario. If you are defeated, you can load that autosave and try again.
+
+    To **save manually** during a scenario — useful if you need to stop mid-battle — open the **Menu** button (top-left of the game screen) and choose **Save Game**. Enter a name and confirm.
+
+    To **load a saved game**:
+
+    1. Return to the main menu and click **Load**, or use the in-game menu.
+    2. A dialog lists your saved games. Select one and click **OK**.
+    3. If you select a replay file, check **Show replay** to watch all moves from the start.
+
+    <Tip>
+    The development team recommends against saving during a scenario repeatedly — the game is designed to be recoverable from the scenario start autosave. Excessive mid-scenario saving can reduce the challenge and the satisfaction of completing a scenario cleanly.
+    </Tip>
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+You've completed your first Wesnoth session. From here:
 
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+<CardGroup cols={3}>
+  <Card title="Gameplay guide" icon="chess-knight" href="/gameplay/basics">
+    Learn terrain movement costs, ZOC mechanics, healing, time of day, and advanced combat tactics.
+  </Card>
+  <Card title="Units and combat" icon="sword" href="/gameplay/units-and-combat">
+    Explore the full unit type list, traits, special abilities, attack types, and resistances.
+  </Card>
+  <Card title="Campaigns overview" icon="map" href="/campaigns/overview">
+    Start a full campaign. Begin with "Heir to the Throne" for the classic Wesnoth experience.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,0 +1,252 @@
+---
+title: "Building from Source"
+description: "Complete guide to compiling The Battle for Wesnoth from source on Linux, macOS, and Windows using SCons or CMake."
+---
+
+Wesnoth supports two build systems on Linux, \*BSD, and other Unix-like platforms: **SCons** (>= 0.98.3) and **CMake** (>= 3.21). On Windows, CMake with Visual Studio is the preferred approach.
+
+## Prerequisites
+
+Wesnoth requires a compiler with sufficient **C++17** support — GCC 11 or later, or a version of Clang with equivalent support.
+
+<Info>
+  You will also need a working installation of **GNU gettext** to build the translations.
+</Info>
+
+### Required libraries
+
+Install the following libraries along with their development headers:
+
+<CardGroup cols={2}>
+  <Card title="Boost >= 1.70.0" icon="bolt">
+    Most headers, plus these binary components: Filesystem, Locale, Iostreams, Random, Regex, Program Options, System, Coroutine, Graph. Boost.Charconv (>= 1.85) is optional but recommended for Clang builds.
+  </Card>
+  <Card title="SDL2 libraries" icon="gamepad-2">
+    SDL2 >= 2.0.18 (macOS: >= 2.0.22), SDL2\_image >= 2.0.2 (with PNG, JPEG, WebP support), SDL2\_mixer >= 2.0.0 (with Ogg Vorbis support).
+  </Card>
+  <Card title="Graphics & text" icon="image">
+    Fontconfig >= 2.4.1, Cairo >= 1.10.0, Pango >= 1.50.0 (with Cairo backend), Vorbisfile (libvorbis).
+  </Card>
+  <Card title="Compression & crypto" icon="lock">
+    libbz2, libz, libssl, libcrypto (OpenSSL), libcurl4 (OpenSSL version).
+  </Card>
+</CardGroup>
+
+### Optional libraries
+
+| Library | Feature enabled |
+|---|---|
+| D-Bus (libdbus-1) | Desktop notifications on Linux/\*BSD |
+| GNU history (libreadline) | Command history in the built-in Lua console |
+
+## Getting the source
+
+Download a release tarball from [wesnoth.org/downloads](https://www.wesnoth.org/downloads) and extract it:
+
+```bash
+tar xvjf wesnoth-<version>.tar.bz2
+cd wesnoth-<version>
+```
+
+Or clone the repository. Because Wesnoth uses submodules, you must pass `--recurse-submodules`:
+
+```bash
+git clone --recurse-submodules https://github.com/wesnoth/wesnoth.git
+cd wesnoth
+```
+
+If you already cloned without that flag, initialize submodules manually:
+
+```bash
+git submodule update --init --recursive
+```
+
+## Building
+
+<Tabs>
+  <Tab title="Linux">
+
+    ### SCons
+
+    <Steps>
+      <Step title="Build everything">
+        Run `scons` from the top-level source directory to build the game client and MP server:
+
+        ```bash
+        scons
+        ```
+      </Step>
+      <Step title="Build individual targets">
+        Build only the game client:
+
+        ```bash
+        scons wesnoth
+        ```
+
+        Build only the multiplayer server:
+
+        ```bash
+        scons wesnothd
+        ```
+      </Step>
+      <Step title="Install">
+        Install any previously compiled binaries (use `sudo` if writing to a system prefix):
+
+        ```bash
+        scons install
+        # or with a custom prefix:
+        scons prefix=/usr install
+        ```
+      </Step>
+    </Steps>
+
+    ### CMake
+
+    Out-of-source builds are recommended — they let you maintain multiple configurations from the same tree.
+
+    <Steps>
+      <Step title="Configure">
+        ```bash
+        mkdir build && cd build
+        cmake .. -DCMAKE_BUILD_TYPE=Release
+        ```
+      </Step>
+      <Step title="Compile">
+        ```bash
+        make -j$(nproc)
+        ```
+      </Step>
+      <Step title="Install">
+        ```bash
+        sudo make install
+        ```
+      </Step>
+    </Steps>
+
+  </Tab>
+  <Tab title="macOS">
+
+    Dependencies are the same as Linux. The minimum SDL2 version on macOS is **2.0.22**.
+
+    For building with **Xcode**, refer to the instructions in `projectfiles/Xcode/README.md` in the repository.
+
+    To build via the command line, use the same SCons or CMake steps as Linux. Homebrew is a convenient way to install dependencies:
+
+    ```bash
+    brew install boost sdl2 sdl2_image sdl2_mixer fontconfig cairo pango \
+                 libvorbis bzip2 openssl curl
+    ```
+
+    Then follow the CMake steps:
+
+    ```bash
+    mkdir build && cd build
+    cmake .. -DCMAKE_BUILD_TYPE=Release
+    make -j$(sysctl -n hw.logicalcpu)
+    ```
+
+  </Tab>
+  <Tab title="Windows">
+
+    Visual Studio with CMake is the preferred method on Windows. See the [Visual Studio CMake documentation](https://docs.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio) for general setup.
+
+    External dependencies are managed via **vcpkg**. As of Visual Studio 2022 17.6, vcpkg is available as an installable component through the Visual Studio installer.
+
+    <Steps>
+      <Step title="Install vcpkg (if not using the VS component)">
+        Clone the vcpkg repository and bootstrap it:
+
+        ```powershell
+        git clone https://github.com/microsoft/vcpkg.git
+        cd vcpkg
+        .\bootstrap-vcpkg.bat
+        ```
+      </Step>
+      <Step title="Integrate vcpkg with Visual Studio">
+        Run this once. If Visual Studio is open, close and reopen it after:
+
+        ```powershell
+        vcpkg integrate install
+        ```
+      </Step>
+      <Step title="Open and build">
+        Open the Wesnoth source folder in Visual Studio. CMake will configure the cache automatically and build all required dependencies via vcpkg. This initial dependency build can take over an hour depending on hardware; the result is cached for subsequent builds.
+      </Step>
+    </Steps>
+
+    <Warning>
+      Antivirus software may slow down or interrupt the vcpkg dependency installation by false-flagging libraries. If installation fails, you may need to whitelist the vcpkg directory — do so at your own risk.
+    </Warning>
+
+  </Tab>
+</Tabs>
+
+## Build options
+
+SCons and CMake expose equivalent options under different names. Pass SCons options as `key=value` arguments; pass CMake options with `-DKEY=value`.
+
+```bash
+# SCons
+scons option_name1=option_value1 option_name2=option_value2
+
+# CMake
+cmake .. -DOPTION_NAME1=value1 -DOPTION_NAME2=value2
+```
+
+For CMake, boolean options use `ON` / `OFF`. For SCons, use `yes` / `true` or `no` / `false`.
+
+| SCons | CMake | Description |
+|---|---|---|
+| `build=<type>` | `CMAKE_BUILD_TYPE=<type>` | Build configuration. `release` produces an optimized (-O3) build. `debug` produces an unoptimized (-O0) build with full debug symbols, useful for backtraces when reporting bugs. |
+| `wesnoth` | `ENABLE_GAME=<bool>` | Whether to build the game client binary. |
+| `wesnothd` | `ENABLE_SERVER=<bool>` | Whether to build the multiplayer server binary. |
+| `prefix=<path>` | `CMAKE_INSTALL_PREFIX=<path>` | Installation prefix for binaries, resources, and documentation. |
+| `nls=<bool>` | `ENABLE_NLS=<bool>` | Whether to compile and install translations. |
+| `strict=<bool>` | `ENABLE_STRICT_COMPILATION=<bool>` | Treat compiler warnings as errors. Primarily for developers. |
+| `prefsdir=<dir>` | `PREFERENCES_DIR=<dir>` | Hardcoded user preferences directory. Defaults to XDG paths (`.config/wesnoth`, `.local/share/wesnoth/<version>`). |
+| `cxxtool=<program>` | `CMAKE_CXX_COMPILER=<program>` | Specifies which C++ compiler to use. |
+| `ccache=<bool>` | `CMAKE_CXX_COMPILER_LAUNCHER=ccache` | Run the compiler through ccache. Requires ccache to be installed. |
+| `enable_lto=<bool>` | `ENABLE_LTO=<bool>` | Enable Link Time Optimization for a smaller, faster binary at the cost of longer link times. CMake also accepts `LTO_JOBS=N` for parallel linking. |
+| `jobs=N` | `-jN` (make option) | Compile using N parallel threads. |
+| `fifodir=<path>` | `FIFO_DIR=<path>` | Directory for the wesnothd control FIFO socket file. |
+| `server_uid=<UID>` | `SERVER_UID=<UID>` | User ID for the wesnothd process. |
+
+To see the full list of SCons options, run:
+
+```bash
+scons --help
+```
+
+For CMake, use the interactive front-ends:
+
+```bash
+ccmake ..     # console UI
+cmake-gui ..  # graphical UI
+```
+
+## Running from the source directory
+
+Wesnoth can be run directly from the source tree without installing — useful for development and testing, or when you lack root access:
+
+```bash
+# After building with SCons or CMake, from the source root:
+./wesnoth
+```
+
+## Building only the server
+
+To build only `wesnothd` (the multiplayer server) without the game client:
+
+<CodeGroup>
+
+```bash SCons
+scons wesnothd
+```
+
+```bash CMake
+mkdir build && cd build
+cmake .. -DENABLE_GAME=OFF -DENABLE_SERVER=ON -DCMAKE_BUILD_TYPE=Release
+make
+```
+
+</CodeGroup>

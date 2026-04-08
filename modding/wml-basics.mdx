@@ -1,0 +1,619 @@
+---
+title: "WML Basics"
+description: "Learn the Wesnoth Markup Language (WML): syntax, tags, macros, preprocessor directives, events, and common tag patterns with real examples from the source."
+---
+
+Wesnoth Markup Language (WML) is the configuration language that defines everything in The Battle for Wesnoth — campaigns, scenarios, units, terrains, AI behaviour, and more. It is a simple text format that the game's preprocessor expands before loading, which means WML supports macros, conditional compilation, and file includes.
+
+## WML syntax
+
+WML files are plain text. The core rules are:
+
+- **Tags** are delimited with `[tag]` and `[/tag]`.
+- **Attributes** are `key=value` pairs inside a tag.
+- **Comments** start with `#` and run to the end of the line.
+- **Whitespace** is not significant except inside quoted strings.
+
+```wml
+[message]
+    speaker=narrator
+    message= _ "Hello, world!"
+[/message]
+```
+
+### Value types
+
+| Type | Example | Notes |
+|---|---|---|
+| String | `name="Elvish Fighter"` | Quoted or unquoted |
+| Translatable string | `name= _ "Elvish Fighter"` | `_` prefix marks for translation |
+| Integer | `gold=150` | No quotes needed |
+| Boolean | `fog=yes` | `yes`/`no` or `true`/`false` |
+| List | `type=Spearman,Bowman` | Comma-separated values |
+| Coordinate pair | `x,y=10,15` | Parallel assignment |
+
+### Nested tags
+
+Tags can be nested to arbitrary depth. A `[scenario]` contains `[side]` tags, which contain `[ai]` tags, and so on:
+
+```wml
+[scenario]
+    id=01_The_Elves_Besieged
+    map_file=01_The_Elves_Besieged.map
+    name= _ "The Elves Besieged"
+    turns=14
+
+    [side]
+        side=1
+        controller=human
+        name= _ "Player"
+        gold=100
+    [/side]
+
+    [side]
+        side=2
+        controller=ai
+        gold=50
+    [/side]
+[/scenario]
+```
+
+## Preprocessor directives
+
+The WML preprocessor runs before the parser. It handles file inclusion, macro definition, and conditional compilation.
+
+### File inclusion
+
+Use curly braces to include another file or all files in a directory:
+
+```wml
+# Include a single file
+{campaigns/My_Addon/utils/helpers.cfg}
+
+# Include every .cfg file in a directory
+{campaigns/My_Addon/scenarios}
+
+# Include a file relative to the user data directory (tilde prefix)
+{~add-ons/My_Addon/custom.cfg}
+```
+
+The game's own `data/_main.cfg` uses this pattern to load the entire game:
+
+```wml
+{themes/}
+{core/}
+{campaigns/}
+{modifications.cfg}
+```
+
+### Macro definition
+
+Macros let you define reusable WML fragments. A macro is defined with `#define` and expanded with `{MACRO_NAME}`:
+
+```wml
+#define FOREVER
+999 #enddef
+
+#define GOLD EASY_AMOUNT NORMAL_AMOUNT HARD_AMOUNT
+    # Set starting gold based on difficulty
+    {QUANTITY gold {EASY_AMOUNT} {NORMAL_AMOUNT} {HARD_AMOUNT}}
+#enddef
+
+#define TURNS EASY_AMOUNT NORMAL_AMOUNT HARD_AMOUNT
+    {QUANTITY turns {EASY_AMOUNT} {NORMAL_AMOUNT} {HARD_AMOUNT}}
+#enddef
+```
+
+These macros from `data/core/macros/utils.cfg` let you write difficulty-aware scenarios concisely:
+
+```wml
+[scenario]
+    {GOLD 150 100 75}
+    {TURNS 20 16 12}
+[/scenario]
+```
+
+Macros can take parameters enclosed in parentheses when the value contains commas or spaces:
+
+```wml
+{LOYAL_UNIT 1 (Elvish Fighter) 19 16}
+{NOTRAIT_UNIT 1 (Elvish Archer) 20 14}
+```
+
+### Conditional compilation
+
+`#ifdef` / `#ifndef` / `#endif` let you include WML only when a preprocessor symbol is defined. The game defines symbols such as `EASY`, `NORMAL`, `HARD`, `NIGHTMARE`, `MULTIPLAYER`, `EDITOR`, and `DEBUG_MODE`. Campaigns define their own symbol via the `define=` attribute:
+
+```wml
+[campaign]
+    id=My_Campaign
+    define=MY_CAMPAIGN
+    ...
+[/campaign]
+
+#ifdef MY_CAMPAIGN
+{campaigns/My_Campaign/scenarios}
+#endif
+
+#ifdef EASY
+    gold=150
+#endif
+#ifdef HARD
+    gold=75
+#endif
+```
+
+The `QUANTITY` macro in the core library abstracts the difficulty pattern:
+
+```wml
+#define QUANTITY NAME EASY_VALUE NORMAL_VALUE HARD_VALUE
+#ifdef EASY
+    {NAME}={EASY_VALUE}
+#endif
+#ifdef NORMAL
+    {NAME}={NORMAL_VALUE}
+#endif
+#ifdef HARD
+    {NAME}={HARD_VALUE}
+#endif
+#enddef
+```
+
+## The `[campaign]` tag
+
+The `[campaign]` tag registers your campaign with the main menu. Required attributes are `id`, `name`, and `first_scenario`. Here is the complete block from *Heir to the Throne*:
+
+```wml
+[campaign]
+    id=Heir 2 The Throne
+    name= _ "Heir to the Throne"
+    abbrev= _ "HttT"
+    rank=55
+    define=CAMPAIGN_HEIR_2_THE_THRONE
+    first_scenario=01_The_Elves_Besieged
+    start_year="517 YW"
+    end_year="520 YW"
+
+    description= _ "Seventeen years ago, the traitor queen Asheviere violently usurped the throne of Wesnoth. Now she rules tyrannically over her domain." + "
+
+" + _ "You, the old king's last legitimate living heir, must embark on a long and perilous journey to dismantle the dark queen's armies and finally end her reign of terror." + "
+
+" + _ "(Intermediate level, 14 scenarios.)"
+
+    {CAMPAIGN_DIFFICULTY EASY   "images/units/konrad/konrad-fighter.png~RC(magenta>red)"    ( _ "Easy"  ) ( _ "1x enemies, 15 scenarios")}
+    {CAMPAIGN_DIFFICULTY NORMAL "images/units/konrad/konrad-captain.png~RC(magenta>red)"    ( _ "Normal") ( _ "2x enemies, 14 scenarios")} {DEFAULT_DIFFICULTY}
+    {CAMPAIGN_DIFFICULTY HARD   "images/units/konrad/konrad-commander.png~RC(magenta>red)"  ( _ "Hard"  ) ( _ "3x enemies, 13 scenarios")}
+[/campaign]
+```
+
+Key attributes:
+
+| Attribute | Description |
+|---|---|
+| `id` | Unique campaign ID |
+| `name` | Display name (translatable) |
+| `define` | Preprocessor symbol set during play |
+| `first_scenario` | ID of the opening scenario |
+| `rank` | Sort order in the campaign list (lower = higher) |
+| `abbrev` | Short name for save files and the UI |
+
+## The `[scenario]` tag
+
+Each scenario is a `[scenario]` block, typically in its own `.cfg` file. The most important attributes:
+
+```wml
+[scenario]
+    id=01_my_scenario
+    name= _ "My Scenario"
+    map_file=01_my_scenario.map   # path relative to binary_path or data/
+    turns=20
+    victory_when_enemies_defeated=yes
+    next_scenario=02_next
+
+    [side]
+        side=1
+        controller=human
+        gold=100
+        income=2
+        team_name=good
+        recruit=Spearman,Bowman,Cavalryman
+    [/side]
+
+    [side]
+        side=2
+        controller=ai
+        gold=80
+        team_name=evil
+        recruit=Grunt,Orcish Archer
+    [/side]
+
+    [objectives]
+        [objective]
+            description= _ "Defeat all enemies"
+            condition=win
+        [/objective]
+        [objective]
+            description= _ "Death of your leader"
+            condition=lose
+        [/objective]
+        {TURNS_RUN_OUT}
+    [/objectives]
+[/scenario]
+```
+
+<Tip>
+Use `map_file=` to reference a `.map` file created by the in-game editor. Alternatively, embed map data directly with `map_data=` for small maps.
+</Tip>
+
+## The `[event]` system
+
+Events are the primary mechanism for scripting scenario behaviour. The engine fires named events at specific moments, and your `[event]` blocks respond with WML actions.
+
+### Common event names
+
+| Event name | When it fires |
+|---|---|
+| `prestart` | Before the scenario is displayed; invisible setup |
+| `start` | After the first render; show opening messages here |
+| `turn 1` | At the start of turn 1 |
+| `side turn` | Each time any side begins its turn |
+| `moveto` | When a unit moves to a new hex |
+| `attack` | When a unit initiates an attack |
+| `die` | When a unit reaches 0 HP |
+| `victory` | When the scenario is won |
+| `defeat` | When the scenario is lost |
+
+### Event structure
+
+```wml
+[event]
+    name=start
+    [message]
+        speaker=narrator
+        message= _ "The battle begins!"
+        image=wesnoth-icon.png
+    [/message]
+[/event]
+
+# This event fires every time any unit moves — not just once
+[event]
+    name=moveto
+    first_time_only=no
+
+    [filter]
+        side=1
+        x,y=20,10
+    [/filter]
+
+    [message]
+        speaker=unit
+        message= _ "I have reached the objective!"
+    [/message]
+[/event]
+```
+
+By default `first_time_only=yes`. Set it to `no` for events that must fire repeatedly.
+
+### Named events and `[fire_event]`
+
+You can define and trigger named events manually:
+
+```wml
+[event]
+    name=my_custom_event
+
+    [message]
+        speaker=narrator
+        message= _ "Custom event fired!"
+    [/message]
+[/event]
+
+[event]
+    name=start
+    [fire_event]
+        name=my_custom_event
+    [/fire_event]
+[/event]
+```
+
+The `CALL_FUNCTION` macro in `data/core/macros/event-utils.cfg` extends this pattern to pass parameters:
+
+```wml
+{CALL_FUNCTION my_event a,b,c=1,2,3}
+```
+
+## Conditional logic
+
+Use `[if]` / `[then]` / `[else]` for branching WML:
+
+```wml
+[if]
+    [variable]
+        name=player_found_key
+        equals=yes
+    [/variable]
+    [then]
+        [message]
+            speaker=narrator
+            message= _ "The door opens."
+        [/message]
+    [/then]
+    [else]
+        [message]
+            speaker=narrator
+            message= _ "The door is locked."
+        [/message]
+    [/else]
+[/if]
+```
+
+### Variable operations
+
+Use `[set_variable]` and `[clear_variable]` to manage WML variables. The `$variable_name` syntax substitutes a variable's value:
+
+```wml
+[set_variable]
+    name=gold_found
+    value=50
+[/set_variable]
+
+[message]
+    speaker=narrator
+    message= _ "You found $gold_found gold pieces."
+[/message]
+
+[gold]
+    side=1
+    amount=$gold_found
+[/gold]
+
+[clear_variable]
+    name=gold_found
+[/clear_variable]
+```
+
+The `VARIABLE` and `VARIABLE_OP` macros from `utils.cfg` shorthand these operations:
+
+```wml
+{VARIABLE score 0}
+{VARIABLE_OP score add 10}
+{VARIABLE_OP score multiply 2}
+{CLEAR_VARIABLE score}
+```
+
+The `RANDOM` macro picks a random value from a list:
+
+```wml
+{RANDOM "1,2,3,4,5,6"}
+# $random now holds the result
+```
+
+## Common WML tags
+
+### `[message]`
+
+Shows a dialogue box. `speaker` can be a unit ID, `"narrator"`, `"unit"` (the primary event unit), or `"second_unit"`:
+
+```wml
+[message]
+    speaker=narrator
+    message= _ "You retrieve $amount_gold pieces of gold."
+    image=wesnoth-icon.png
+    sound=gold.ogg
+[/message]
+```
+
+### `[unit]` — placing units
+
+```wml
+[unit]
+    side=1
+    type=Elvish Fighter
+    x=15
+    y=10
+    id=Konrad
+    name= _ "Konrad"
+    generate_name=no
+    [modifications]
+        {TRAIT_LOYAL}
+    [/modifications]
+[/unit]
+```
+
+The core library includes macros for common unit placement patterns:
+
+<CodeGroup>
+
+```wml UNIT macro
+# From data/core/macros/unit-utils.cfg
+#define UNIT SIDE TYPE X Y WML
+    [unit]
+        side={SIDE}
+        type={TYPE}
+        x={X}
+        y={Y}
+        {WML}
+    [/unit]
+#enddef
+
+# Usage:
+{UNIT 1 "Elvish Fighter" 15 10 (id=my_elf)}
+```
+
+```wml LOYAL_UNIT macro
+# Creates a unit with the Loyal trait
+#define LOYAL_UNIT SIDE TYPE X Y
+    [unit]
+        type={TYPE}
+        side={SIDE}
+        x={X}
+        y={Y}
+        generate_name=yes
+        [modifications]
+            {TRAIT_LOYAL}
+        [/modifications]
+    [/unit]
+#enddef
+
+# Usage:
+{LOYAL_UNIT 1 "Elvish Fighter" 19 16}
+```
+
+```wml GENERIC_UNIT macro
+# Random name, gender, and traits — like a recruited unit
+#define GENERIC_UNIT SIDE TYPE X Y
+    [unit]
+        side={SIDE}
+        type={TYPE}
+        x={X}
+        y={Y}
+        generate_name=yes
+        random_traits=yes
+        random_gender=yes
+        upkeep=full
+    [/unit]
+#enddef
+```
+
+</CodeGroup>
+
+### `[move_unit_fake]`
+
+Animates a unit moving along a path without actually moving it on the map. Useful for cutscenes:
+
+```wml
+[move_unit_fake]
+    type=Elvish Fighter
+    side=1
+    x=10,12,14,15
+    y=8, 8, 9, 10
+[/move_unit_fake]
+```
+
+### Unit and terrain filters
+
+Filters select units or locations. They are embedded inside many tags via `[filter]` and `[filter_location]` subtags:
+
+```wml
+[event]
+    name=moveto
+    first_time_only=no
+
+    # Only trigger when a side-1 unit steps on forest terrain
+    [filter]
+        side=1
+    [/filter]
+    [filter_location]
+        terrain=Gs^Fp
+    [/filter_location]
+
+    [message]
+        speaker=unit
+        message= _ "This forest feels ancient."
+    [/message]
+[/event]
+```
+
+Filters support `[and]`, `[or]`, `[not]` for complex conditions:
+
+```wml
+[filter]
+    [not]
+        side=2
+    [/not]
+    [or]
+        type=Lich,Dark Adept
+    [/or]
+[/filter]
+```
+
+### `[terrain_filter]` in location filters
+
+```wml
+[have_location]
+    x=1-20
+    y=1-20
+    terrain=Ww    # shallow water
+    [not]
+        [filter]  # exclude hexes occupied by a unit
+        [/filter]
+    [/not]
+[/have_location]
+```
+
+### `[heal_unit]` and `FULL_HEAL`
+
+```wml
+# Heal a specific unit to full HP and remove negative statuses
+[heal_unit]
+    [filter]
+        id=Konrad
+    [/filter]
+    amount=full
+    restore_statuses=yes
+[/heal_unit]
+
+# Or with the macro shortcut:
+{FULL_HEAL id=Konrad}
+```
+
+### Modifying units with `MODIFY_UNIT`
+
+The `MODIFY_UNIT` macro from `utils.cfg` stores a unit, changes an attribute, and unstores it — handling all the variable plumbing:
+
+```wml
+# Flip all Spearmen to side 2
+{MODIFY_UNIT type=Spearman side 2}
+
+# Move every unit matching a filter by an offset
+{MOVE_UNIT_BY id=Konrad 2 -1}
+```
+
+### Scattering units with `SCATTER_UNITS`
+
+```wml
+# Place 20 random elves on forest hexes, at least 3 hexes apart
+{SCATTER_UNITS 20 "Elvish Fighter,Elvish Archer,Elvish Shaman" 3 (
+    terrain=Gs^Fp
+    x=10-30
+    y=20-40
+) (
+    side=2
+    generate_name=yes
+    random_traits=yes
+)}
+```
+
+## Referencing images, sounds, and other files
+
+Wesnoth resolves asset paths against `binary_path` entries. The core path is `data/core/`, and your add-on should register its own:
+
+```wml
+[binary_path]
+    path=data/campaigns/My_Addon
+[/binary_path]
+```
+
+With this registered, you can reference files under `data/campaigns/My_Addon/images/` as just `images/my_unit.png`. Standard path conventions:
+
+| Asset type | Path convention |
+|---|---|
+| Unit sprites | `units/faction/unit-name.png` |
+| Portraits | `portraits/unit-name.png` |
+| Map items | `items/item-name.png` |
+| Music | `music/track.ogg` |
+| Sound effects | `sounds/effect.ogg` |
+
+Image paths support transformation modifiers appended with `~`:
+
+```wml
+# Recolour a sprite by mapping the magenta palette to red
+icon="units/konrad/konrad-fighter.png~RC(magenta>red)"
+
+# Scale an image
+image="portraits/delfador.png~SCALE(200,200)"
+```
+
+<Note>
+Translatable strings use the `_ "..."` syntax. The `#textdomain` directive at the top of each file tells the translation system which `.po` file to look up. Always set a unique textdomain for your add-on to avoid clashes with mainline strings.
+</Note>

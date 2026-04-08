@@ -1,0 +1,178 @@
+---
+title: "Playing Online"
+description: "How to connect to the official Wesnoth multiplayer server, create and join games, and participate in the online community."
+---
+
+The Battle for Wesnoth includes full online multiplayer support through a dedicated server maintained by the Wesnoth project. You can play against other humans worldwide, join cooperative campaigns, or host games on a local network.
+
+---
+
+## Connecting to the official server
+
+The official multiplayer server address is **`server.wesnoth.org`** on port **15000**.
+
+<Steps>
+  <Step title="Open the multiplayer menu">
+    From the main menu, select **Multiplayer**. You will be prompted to choose between connecting to a server, hosting a local game, or playing hotseat.
+  </Step>
+  <Step title="Sign in or play as a guest">
+    Enter a username. To register your nickname and track your game history, create an account at the [Wesnoth forums](https://forums.wesnoth.org/). Guest play is available without registration, but registered accounts can use nick authentication and are required for ranked play on some servers.
+  </Step>
+  <Step title="Choose a server">
+    The default server (`server.wesnoth.org`) is pre-filled. For a private or LAN server, replace this with your server's address and port. Click **Connect**.
+  </Step>
+  <Step title="Enter the lobby">
+    After connecting you land in the lobby, which shows all currently open games and the list of online players. You can chat in the lobby, whisper to individual players, and filter the game list by era, scenario, or status.
+  </Step>
+</Steps>
+
+<Note>
+  The official server only accepts connections from clients running a supported version of Wesnoth. If you connect with a version that has been superseded, the server may redirect you or refuse the connection. Keep your client up to date.
+</Note>
+
+---
+
+## Creating a game
+
+<Steps>
+  <Step title="Click Create Game">
+    In the lobby, click the **Create Game** button in the top toolbar.
+  </Step>
+  <Step title="Choose a game type">
+    Select from three categories of multiplayer content:
+
+    - **Random Map** — Generates a balanced map procedurally. Suitable for quick games with strangers.
+    - **Custom Scenario** — Choose any installed multiplayer scenario, including the bundled maps (Freelands, Hamlets, Hornshark Island, etc.).
+    - **Campaign** — Play a cooperative campaign with other players. Not all campaigns support co-op; check the campaign's minimum/maximum player count.
+  </Step>
+  <Step title="Configure game settings">
+    Set the number of players, fog of war, shroud, turns per side, gold, experience modifier, and whether observers are allowed. You can also set a game password to restrict access.
+  </Step>
+  <Step title="Select an era and factions">
+    Choose an era (the Default Era is standard for most competitive play). Each side then picks a faction. Factions can be set to **Random** or locked to a specific choice by the host.
+  </Step>
+  <Step title="Wait for players and launch">
+    Players join from the lobby. When all sides are filled (or you fill empty slots with AI), click **I'm Ready** / **Start Game**.
+  </Step>
+</Steps>
+
+---
+
+## Joining a game
+
+In the lobby, the game list shows each game's name, era, scenario, current/max players, and status. Click a game row to see its details, then click **Join** to enter the waiting room. If the game has a password, you will be prompted to enter it.
+
+<Tip>
+  Games marked **[Vacant]** have open slots but may already be in the waiting room. Games marked **[Started]** are in progress — you can join as an observer if the host allows it.
+</Tip>
+
+---
+
+## Multiplayer game modes
+
+### Standard multiplayer (PvP)
+
+Two or more players compete on a shared map. The default win condition is elimination: capture the enemy leader's keep or defeat the enemy leader. Standard multiplayer uses the **Default Era**, which provides six factions:
+
+| Faction | Strengths |
+|---|---|
+| Loyalists | Versatile, strong melee infantry |
+| Undead | High damage output, immune to plague |
+| Rebels | Ranged magical attacks, good mobility in forests |
+| Northerners | Low-cost, high-volume recruiting |
+| Knalgan Alliance | Sturdy dwarves with ranged fire attack, quick outlaws |
+| Drakes | Flying units, strong in daytime, fire-resistant |
+
+### Cooperative campaign
+
+Campaigns that support multiple players (such as **Legend of Wesmere** and **World Conquest**) can be played cooperatively. Each player controls one side. In co-op mode, sides share a single scenario — if one player's leader dies, it may trigger a defeat for the group.
+
+### Random map games
+
+Random map games use the built-in map generator to create a unique battlefield for each match. Players can configure map size, village density, and landmass shape before the game starts.
+
+---
+
+## Eras and factions
+
+An **era** defines which factions are available in a multiplayer game and sets any special global rules. The game ships with these eras:
+
+- **Default Era** — The standard competitive era with six balanced factions.
+- **Age of Heroes** — The Default Era factions modified so all units start with the "hero" trait.
+- **Multiplayer Dev Era** — Used for testing; not intended for regular play.
+- **World Conquest Era** — A special era for the World Conquest campaign with paired-unit mechanics.
+
+Custom eras are available through the add-ons server. To install add-ons, go to **Add-ons** from the main menu.
+
+---
+
+## Hotseat (local multiplayer)
+
+Hotseat mode lets two or more players share one computer, taking turns at the same keyboard and screen.
+
+<Steps>
+  <Step title="Select Multiplayer from the main menu">
+    Choose **Local Game** instead of connecting to a server.
+  </Step>
+  <Step title="Configure sides">
+    Assign each side to a human player or AI. Human players take turns controlling their side while others look away.
+  </Step>
+  <Step title="Play">
+    The game prompts each player to confirm they are ready before their turn begins, preventing accidental scouting of the opponent's screen.
+  </Step>
+</Steps>
+
+---
+
+## Replays
+
+Wesnoth records all multiplayer games as replays. A replay captures every action taken during the match and can be played back at variable speed.
+
+**Saving a replay:**  
+After a game ends, you are prompted to save the replay. Replays are stored in your user data directory under `data/replays/`.
+
+**Watching a replay:**  
+From the main menu, go to **Load Game** and select the **Replays** tab. Choose the file and click **Load**. During playback, use the speed controls in the status bar to fast-forward or step through turns.
+
+**Sharing replays:**  
+Replay files (`.gz` compressed WML) can be shared directly with other players. The recipient must have the same version of Wesnoth and any required add-ons installed.
+
+<Note>
+  Replays from one version of Wesnoth are not guaranteed to play back correctly in a different version, because scenario balancing changes can alter AI and unit behavior.
+</Note>
+
+---
+
+## Ranking and ladder
+
+The official `server.wesnoth.org` does not operate a built-in automated ladder. Community-organized ranked play and tournament brackets are arranged through the forums and Discord. Check the **Tournaments** section of the [Wesnoth forums](https://forums.wesnoth.org/) for active competitions.
+
+Some third-party server operators run their own ranking systems using the server's statistics output. If you are connecting to such a server, consult that server's documentation for ranking details.
+
+---
+
+## Etiquette and community guidelines
+
+- **Resign instead of disconnecting.** If you need to leave a game, use the in-game **Quit** option so your side can be handed to the AI. Abrupt disconnects disrupt other players.
+- **Agree on house rules before the game starts.** Discuss whether save-scumming is allowed, whether observers can chat with players, and any scenario-specific restrictions in the lobby or waiting room.
+- **No harassment.** The Wesnoth community is international and spans all skill levels. Hostile behavior toward other players can result in a server ban.
+- **Report issues.** Use the `/report` command in-game or contact a forum moderator to flag disruptive players.
+
+---
+
+## Community resources
+
+<CardGroup cols={2}>
+  <Card title="Official Forums" icon="comments" href="https://forums.wesnoth.org/">
+    Strategy discussion, campaign feedback, tournament announcements, and the add-ons development subforum.
+  </Card>
+  <Card title="Discord" icon="discord" href="https://discord.gg/battleforwesnoth">
+    Real-time chat for gameplay help, development discussion, and finding opponents.
+  </Card>
+  <Card title="IRC" icon="terminal" href="https://wiki.wesnoth.org/Support#IRC">
+    The traditional Wesnoth IRC channels on Libera.Chat (`#wesnoth`, `#wesnoth-dev`).
+  </Card>
+  <Card title="Wiki" icon="book" href="https://wiki.wesnoth.org/">
+    Comprehensive documentation on units, factions, terrain, and the WML scripting language.
+  </Card>
+</CardGroup>

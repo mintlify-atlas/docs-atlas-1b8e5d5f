@@ -1,0 +1,548 @@
+---
+title: "Factions of Wesnoth"
+description: "Overview of all major factions available in multiplayer and campaigns, including playstyle, unit roster, strengths, weaknesses, and alignment."
+---
+
+Wesnoth's factions are distinct armies with different racial identities, terrain preferences, and combat philosophies. Understanding each faction's strengths and weaknesses — and how they interact with the time of day, terrain, and attack types — is the foundation of high-level play.
+
+<CardGroup cols={3}>
+  <Card title="Human Loyalists" icon="shield" href="/gameplay/factions#human-loyalists">
+    Versatile lawful infantry, cavalry, and mages. Strong by day.
+  </Card>
+  <Card title="Elves" icon="leaf" href="/gameplay/factions#elves">
+    Neutral forest masters with excellent ranged attacks and high terrain defense.
+  </Card>
+  <Card title="Dwarves" icon="mountain" href="/gameplay/factions#dwarves">
+    Neutral mountain specialists. Slow but nearly unkillable on rough terrain.
+  </Card>
+  <Card title="Undead" icon="skull" href="/gameplay/factions#undead">
+    Chaotic night fighters led by Necromancers. Immune to poison.
+  </Card>
+  <Card title="Orcs & Goblins" icon="swords" href="/gameplay/factions#orcs--goblins">
+    Chaotic horde. Cheap, numerous, brutal at night.
+  </Card>
+  <Card title="Merfolk" icon="waves" href="/gameplay/factions#merfolk">
+    Lawful aquatic fighters. Dominant in water, vulnerable on land.
+  </Card>
+  <Card title="Nagas" icon="circle-dot" href="/gameplay/factions#nagas">
+    Neutral serpentine warriors. Excellent mobility across land and water.
+  </Card>
+  <Card title="Saurians" icon="zap" href="/gameplay/factions#saurians">
+    Chaotic skirmishers. Small, fast, and hard to hit.
+  </Card>
+  <Card title="Trolls" icon="hammer" href="/gameplay/factions#trolls">
+    Chaotic regenerating brutes. High HP, slow, devastating melee.
+  </Card>
+  <Card title="Woses" icon="tree" href="/gameplay/factions#woses">
+    Lawful tree-folk. Ambush masters with natural regeneration.
+  </Card>
+  <Card title="Drakes" icon="flame" href="/gameplay/factions#drakes">
+    Lawful flying warriors. Fire-breathing aerial combatants.
+  </Card>
+  <Card title="Dunefolk" icon="sun" href="/gameplay/factions#dunefolk">
+    Mixed alignment desert warriors with a versatile roster.
+  </Card>
+</CardGroup>
+
+---
+
+## Faction details
+
+<AccordionGroup>
+
+<Accordion title="Human Loyalists">
+
+**Alignment**: Lawful  
+**Home terrain**: Grassland, castle, villages  
+**Movement type**: `smallfoot` (standard infantry), `horse` (cavalry)
+
+Human Loyalists are the archetypal Wesnoth faction — well-rounded, lawful, and backed by a deep roster ranging from cheap Spearmen to powerful Paladins and Mages. As a Lawful faction, Loyalists fight at +25% damage during Morning and Afternoon and at −25% during night watches. Managing the time of day is central to playing them well.
+
+**Unit roster** (from `data/core/units/humans/`): Spearmen, Swordsmen, Pikemen, Heavy Infantry, Horsemen, Knights, Paladins, Bowmen, Mages (basic through Arch-Mage, Red Mage, White Mage, Mage of Light), Sergeants, Lieutenants, Generals. The Outlaw sub-faction includes Thieves, Rogues, and Assassins with Backstab attacks.
+
+**Strengths**:
+- Large, diverse roster covers most tactical roles
+- Cavalry (Horseman → Knight → Grand Knight) provide fast scouting and shock damage
+- White Mages and Paladins cure poison and heal adjacent units
+- Mages carry Magical attacks (70% hit chance) that bypass terrain defense
+- Paladins have Steadfast (doubled defensive resistances)
+- Strong day-time damage bonus rewards aggressive daytime play
+
+**Weaknesses**:
+- Heavily time-of-day dependent; fighting at night is risky
+- Cavalry are vulnerable to Pierce damage
+- Heavy Infantry is extremely slow (2 moves); prone to being isolated
+- Expensive top-tier units (Arch Mage costs 60+ gold)
+
+**Key units**:
+
+| Unit | Level | HP | Alignment | Notable |
+|------|-------|----|-----------|---------|
+| Spearman | 1 | 36 | Lawful | Firststrike on spear; cheap at 14 gold |
+| Heavy Infantryman | 1 | 41 | Lawful | Fearless trait; very high HP; 2 moves |
+| Horseman | 1 | 45 | Lawful | Charge on lance; fast scouting |
+| Mage | 1 | 24 | Neutral | Magical fire/impact attacks |
+| White Mage | 3 | 38 | Lawful | Heals +8, Cures, arcane magic attack |
+| Paladin | 3 | 65 | Lawful | Steadfast; Heals +8; heavy melee |
+
+**Strategy**: Dominate during daytime. Push hard in Morning and Afternoon, then consolidate on defensible terrain at night. Use Mages for their terrain-ignoring Magical attacks against high-defense units. Pair a White Mage with your front line to cure poison and sustain HP.
+
+</Accordion>
+
+<Accordion title="Elves">
+
+**Alignment**: Neutral (most units)  
+**Home terrain**: Forest  
+**Movement type**: `woodland`
+
+Elves are neutral forest specialists with a balanced mix of melee fighters, mounted scouts, ranged archers, and magic users. Their movement type gives them 1 MP cost to enter forest hexes and 60–70% defense there (reduced to 40% for less nimble fighters via the `LESS_NIMBLE_ELF` macro). The Dextrous racial trait (+1 ranged damage) makes Elvish archers punish enemies from safety.
+
+**Unit roster** (from `data/core/units/elves/`): Elvish Fighter, Hero, Champion, Captain, Marshal, Archer, Marksman, Avenger, Sharpshooter, Scout, Rider, Outrider, Shaman, Druid, Enchantress, Sorceress, Sylph, Shyde, Lord, High Lord, Lady.
+
+**Strengths**:
+- 60–70% defense in forest means elves are extremely hard to hit in their home terrain
+- 1 MP cost in forest allows full mobility without terrain penalty
+- Ambush ability (Elvish Ranger, Sylph): invisible in forest, enemy loses movement on discovery
+- Healer chain: Shaman → Druid → Sylph provides excellent field healing; Shyde can cure
+- Neutral alignment means no time-of-day weakness — consistent damage around the clock
+- Dextrous trait gives archers extra ranged damage
+- Scouts are among the fastest mounted units in the game
+
+**Weaknesses**:
+- HP totals are below average for level 1 (Elvish Fighter has only 33 HP)
+- Elvish archers' 3×3 bow is consistent but not devastating; requires careful positioning
+- Poor performance on open terrain without forest cover
+- No heavy shock cavalry equivalent; relies on speed over brute force
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Elvish Fighter | 1 | 33 | 5×4 sword; 3×3 bow |
+| Elvish Archer | 1 | 29 | 3×4 bow; receives Dextrous |
+| Elvish Scout | 1 | 34 | 8 moves; fast scouting |
+| Elvish Shaman | 1 | 22 | Heals +4; slow ranged attack |
+| Elvish Ranger | 2 | 48 | Ambush in forest; strong melee and ranged |
+| Elvish Druid | 3 | 48 | Heals +8; Cures poison |
+
+**Strategy**: Use forests as your fortresses. Position archers on forest tiles to fire from 60–70% defense. Use Ambush units to create kill zones where enemies waste movement discovering concealed units. Advance at any time of day — your neutral alignment is always consistent.
+
+</Accordion>
+
+<Accordion title="Dwarves">
+
+**Alignment**: Neutral  
+**Home terrain**: Mountains, caves, hills  
+**Movement type**: `dwarvishfoot` (infantry), various mining/scouting types
+
+Dwarves are slow, resilient fighters optimized for mountain and underground combat. Their movement type (`dwarvishfoot`) pays only 1 MP to enter mountains and caves, compared to 3 for most infantry. They receive 70% defense in mountains — among the highest in the game — making them extremely difficult to dislodge from elevated positions. The Healthy racial trait ensures some dwarves rest-heal even while fighting.
+
+**Unit roster** (from `data/core/units/dwarves/`): Dwarvish Fighter, Steelclad, Lord, Guardsman, Stalwart, Sentinel, Berserker, Ulfserker, Scout, Explorer, Pathfinder, Runesmith, Runemaster, Arcanister, Thunderer, Thunderguard, Dragonguard, Miner.
+
+**Strengths**:
+- Exceptional mountain and cave mobility (cost 1 everywhere in rough terrain)
+- 70% defense in mountains; 50% defense in caves
+- Sentinel and Stalwart lines have very high HP and good resistances
+- Thunderers provide solid ranged pierce attacks with Marksman
+- Berserker/Ulfserker with Berserk attack can kill high-HP targets but risk dying in the exchange
+- Neutral alignment means no time-of-day dependency
+- Runemaster line provides magical arcane attacks useful against undead
+
+**Weaknesses**:
+- Only 4 base movement points; extremely slow on open terrain
+- Poor flat terrain defense (30%) — exposed and vulnerable away from mountains
+- Berserker is high-risk; Berserk fights can kill your own unit
+- Limited healing; no native healer equivalent to the Elvish Shaman line
+- Expensive level 2+ units
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Dwarvish Fighter | 1 | 38 | 7×3 axe + 8×2 hammer; 4 moves |
+| Dwarvish Guardsman | 1 | 40 | 2 moves; 70% defense in castle/cave |
+| Dwarvish Berserker | 2 | 55 | 14×3 axe with Berserk; glass cannon |
+| Dwarvish Thunderer | 2 | 45 | 14×2 rifle with Marksman |
+| Dwarvish Runemaster | 3 | 64 | Magical cold + arcane attacks; Leadership |
+
+**Strategy**: Defend mountains. Any enemy trying to dislodge a Dwarf from a mountain hex will face 70% defense and probably lose. Push forward through mountain chains rather than open ground. Use Thunderers for long-range fire support. Keep Berserkers for finishing blows, not sustained combat.
+
+</Accordion>
+
+<Accordion title="Undead">
+
+**Alignment**: Chaotic  
+**Home terrain**: Caves, dark areas; operate best at night  
+**Movement type**: `undeadfoot` (skeletons), `undeadfly` (spirits), `smallfoot` (necromancers)
+
+The Undead faction is led by Necromancers (human spellcasters, race=human, alignment=chaotic) who raise skeletal warriors, walking corpses, ghosts, and dark spirits. All undead units carry the Undead trait — immune to poison, drain, and plague. This makes them extremely resilient against foes that rely on those status effects. Chaotic alignment means peak performance during night watches (+25% damage).
+
+**Unit roster** (from `data/core/units/undead/`): Skeleton → Revenant/Deathblade/Bone Knight/Chocobone; Walking Corpse → Ghoul/Ghast/Necrophage; Dark Adept → Lich → Ancient Lich; Ghost → Shadow/Wraith/Nightgaunt/Spectre.
+
+**Strengths**:
+- Undead trait: total immunity to poison, drain, and plague
+- Strong night-time damage bonus (+25%) rewards nocturnal aggression
+- Skeletons have 40% resistance to blade and pierce; extremely durable against physical attacks
+- Ghost line can fly, submerge in deep water, and pass through ZOC with Skirmisher
+- Necromancer's Plague attack raises corpses as Walking Corpses — battlefield force multiplication
+- Ancient Lich is a massive late-game powerhouse (very high HP, magical attacks, Leadership)
+- Dark Adepts have ranged magical cold attacks from level 1
+
+**Weaknesses**:
+- Severe vulnerability to arcane and impact attacks (skeletons: impact=120)
+- Chaotic: −25% damage during daytime; must avoid prolonged day engagements
+- Skeleton base HP is only 34; blade resistance compensates somewhat but impact destroys them
+- Walking Corpses are weak level 0 units without ZOC; die easily
+- Necromancers are expensive (90 gold) and must be protected
+- Limited healing; no native healer — relies on villages and regeneration
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Skeleton | 1 | 34 | 40% blade resist; 20% impact vulnerability; Submerge |
+| Walking Corpse | 0 | 18 | Plague on melee; no ZOC |
+| Dark Adept | 1 | 22 | Magical cold attacks; 2×2 chill |
+| Ghost | 1 | 18 | Flying; Submerge; immune to blade/pierce; Drain |
+| Necromancer | 3 | 64 | Plague + Magical attacks; raises Walking Corpses |
+| Ancient Lich | 5 | 110 | Leadership; massive magical cold and arcane; terrifying leader |
+
+**Strategy**: Fight at night whenever possible. Use Necromancers to convert killed enemies into Walking Corpses — this denies the enemy units while reinforcing your own force for free. Avoid fighting White Mages or Paladins directly; arcane attacks ignore undead resistances entirely. Keep Ghosts as flankers and scouts; their combination of flight, Submerge, and immunity to physical damage makes them nearly impossible to intercept.
+
+</Accordion>
+
+<Accordion title="Orcs & Goblins">
+
+**Alignment**: Chaotic  
+**Home terrain**: Hills, mountains  
+**Movement type**: `orcishfoot` (orcs), `goblinfoot` (goblins), `wolf` (wolf riders)
+
+Orcs are the quintessential chaotic horde. Cheap, tough, and brutal at night, they rely on numerical superiority and aggressive night attacks. Orcish Grunts at 12 gold are among the cheapest level 1 fighters in the game. Goblins serve as mounted scouts on wolves and as cheap expendable units. Orcish Crossbowmen and Slurbow provide ranged fire support.
+
+**Unit roster** (from `data/core/units/orcs/` and `data/core/units/goblins/`): Orcish Grunt → Warrior → Warlord; Orcish Archer → Crossbowman → Slurbow; Orcish Assassin → Nightblade; Orcish Leader → Ruler → Sovereign; Goblin Spearman → Impaler/Pillager; Goblin Wolf Rider → Goblin Direwolf Rider.
+
+**Strengths**:
+- Cheapest reliable level 1 fighters (Orcish Grunt: 12 gold); easy to field large numbers
+- Chaotic +25% night bonus rewards evening and underground offensives
+- Wolf Riders are extremely fast scouts (7 moves); excellent for village capture
+- Orcish Warlord has Leadership, significantly buffing adjacent lower-level units
+- Crossbowmen and Slurbow provide ranged pierce at range without retaliation risk
+- Assassins have Poison on melee attacks; dangerous against high-HP targets
+
+**Weaknesses**:
+- Chaotic: −25% damage during daytime; very weak in direct daytime confrontations
+- Goblins are fragile (low HP); Wolf Riders lose speed advantage in rough terrain
+- No healing capability in the orcish line; must rely on villages
+- No arcane or magical attacks; struggles against high-defense targets
+- Leadership dependency: a Warlord death significantly weakens nearby units
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Orcish Grunt | 1 | 38 | 9×2 blade melee; only 12 gold |
+| Goblin Wolf Rider | 1 | 27 | 7 moves; fast scout; fragile |
+| Orcish Crossbowman | 2 | 46 | 7×2 ranged pierce; strong fire support |
+| Orcish Assassin | 2 | 38 | Poison on melee; Nightblade line has Backstab |
+| Orcish Warlord | 3 | 72 | Leadership; heavyweight melee |
+
+**Strategy**: Attack at night. Swarm enemies with cheap Grunts while Wolf Riders capture all available villages in the first few turns. Use Leadership to buff lower-level units clustered around the Warlord. Poison high-value enemy targets with Assassins. Retreat and hold villages during daylight hours; push again when night falls.
+
+</Accordion>
+
+<Accordion title="Merfolk">
+
+**Alignment**: Lawful  
+**Home terrain**: Shallow water, coastal reef  
+**Movement type**: `swimmer`
+
+Merfolk are aquatic fighters who dominate in and around water but lose nearly all their mobility on dry land. The swimmer movement type gives them fast, cheap movement across shallow water and coastal reefs while paying 4–5 MP to move on land. They are Lawful, so they benefit from daytime bonuses just like human Loyalists.
+
+**Unit roster** (from `data/core/units/merfolk/`): Merman Fighter → Warrior → Triton/Hoplite; Merman Spearman → Javelineer; Merman Hunter → Netcaster → Entangler; Merman Initiate → Priestess → Diviner → Siren/Enchantress; Merfolk Citizen; Merfolk Brawler.
+
+**Strengths**:
+- Excellent water mobility; 1–2 MP cost across shallow water, reefs, and swamps
+- Very high water defense makes them nearly impossible to hit when fighting from water
+- Priestess and Diviner lines provide healing and magical attacks
+- Siren has a strong magical cold attack
+- Netcaster can Slow enemies, greatly disrupting unit movement
+- Entangler can fully Slow-lock targets
+- Lawful: strong daytime damage bonus
+
+**Weaknesses**:
+- On land, merfolk pay 4–5 MP per hex; nearly immobile away from water
+- Land defense is very poor (~20% on flat terrain)
+- Must fight near water or accept severe disadvantages
+- Dependent on map having sufficient water features
+- Limited to water maps in multiplayer; less useful on land-dominated terrain
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Merman Fighter | 1 | 36 | 6×3 pierce; 6 moves; excellent in water |
+| Merman Hunter | 1 | 27 | Ranged 7×2 pierce; Marksman |
+| Merman Initiate | 1 | 24 | Heals +4; magical cold ranged |
+| Merfolk Netcaster | 2 | 37 | Slow on ranged net attack |
+| Merfolk Priestess | 3 | 42 | Heals +8; Cures; strong magical cold |
+
+**Strategy**: Control water hexes. From shallow water, your units fight at extremely high defense while denying the same to land-based foes. Use Netcasters to Slow fast approaching enemies before they reach melee range. Avoid dry land unless necessary; if the map forces you ashore, cluster near the water's edge for a quick retreat.
+
+</Accordion>
+
+<Accordion title="Nagas">
+
+**Alignment**: Neutral  
+**Home terrain**: Water, sand, land (versatile)  
+**Movement type**: `naga`
+
+Nagas are serpentine warriors with outstanding mobility across almost all terrain types. Unlike merfolk, nagas move efficiently on both land and water, making them one of the most mobile factions in the game. With 7 base movement points and 1 MP cost in shallow water, they can cover enormous distances in a single turn. Neutral alignment makes them consistent regardless of the hour.
+
+**Unit roster** (from `data/core/units/nagas/`): Naga Fighter → Warrior → Myrmidon; Naga Guard → Shield Guard → High Guard; Naga Ringcaster → Ophidian → Zephyr; Naga Dirkfang → Sicarius.
+
+**Strengths**:
+- 7 base movement; among the fastest non-flying factions
+- 1 MP cost in shallow water AND on most land terrain — true amphibious capability
+- Neutral alignment: no time-of-day vulnerability
+- Ringcaster line has ranged Slow attacks; Zephyr carries Magical ranged
+- Dirkfang line has Backstab for assassination play
+- Guard line is heavily armored; high HP and good resistances
+- Sicarius has both melee and ranged pierce with Marksman
+
+**Weaknesses**:
+- Level 1 HP is modest (Naga Fighter: 33 HP; relatively fragile)
+- No healing unit equivalent to elves or humans
+- Blade damage on melee attacks can be resisted by high-blade-resistance targets
+- Small faction roster; fewer options for specific tactical roles
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Naga Fighter | 1 | 33 | 4×4 blade; 7 moves; amphibious |
+| Naga Ringcaster | 1 | 27 | Ranged 6×2 cold with Slow |
+| Naga Guard | 2 | 52 | High HP; excellent defensive unit |
+| Naga Zephyr | 3 | 52 | Magical ranged cold; skirmishing |
+| Naga Sicarius | 3 | 55 | Marksman; Backstab; elite assassin |
+
+**Strategy**: Use your superior mobility to outposition opponents. Nagas can appear from the water, strike a flank, and retreat before the enemy can respond. Use Ringcasters to Slow dangerous enemies before engagement. The Guard line is a solid anchor if you need a defensive line while scouts operate freely.
+
+</Accordion>
+
+<Accordion title="Saurians">
+
+**Alignment**: Chaotic  
+**Home terrain**: Sand, desert, cave, fungus  
+**Movement type**: `lizard`
+
+Saurians are small, chaotic lizard-folk built entirely around speed and evasion. They have 6 base movement, inherent Skirmisher ability on the Skirmisher and Flanker lines, and receive surprisingly good defense in many terrain types due to their small size and agility. All Saurian Skirmishers have Skirmisher as a built-in ability, meaning they completely ignore ZOC.
+
+**Unit roster** (from `data/core/units/saurians/`): Saurian Skirmisher → Ambusher → Flanker; Saurian Spearthrower → Javelineer; Saurian Augur → Soothsayer → Seer → Oracle → Prophet.
+
+**Strengths**:
+- Skirmisher ability on front-line units: ZOC is irrelevant against Saurians
+- 6 base movement; fast and hard to pin down
+- Small size gives good defense in sand, caves, and fungus terrain
+- Chaotic: devastating at night (+25% damage) and in underground scenarios
+- Augur line provides magical cold and arcane attacks; useful against undead
+- Flanker gets Backstab; Ambusher gets hidden in forest terrain
+
+**Weaknesses**:
+- Very low HP (Saurian Skirmisher: only 26 HP at level 1); extremely fragile
+- Chaotic: −25% damage during daytime; need to avoid prolonged daytime fights
+- No healing unit
+- Primarily pierce damage; some factions resist it well
+- Easy to kill individually; must engage from advantageous positions
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Saurian Skirmisher | 1 | 26 | Skirmisher; 4×4 melee + 4×2 ranged pierce |
+| Saurian Augur | 1 | 24 | Magical cold ranged; can cure poison |
+| Saurian Ambusher | 2 | 36 | Skirmisher; Ambush in forest |
+| Saurian Flanker | 3 | 48 | Skirmisher; Backstab |
+| Saurian Oracle | 3 | 42 | Magical cold + arcane; heals |
+
+**Strategy**: Attack at night and from underground. Skirmisher makes your units immune to ZOC, so they can dart through enemy formations, target rear units, and retreat. Protect your fragile units: 26 HP dies to almost anything. Use Augurs for their magical attacks at the start of engagements. Saurians are a high-skill faction that rewards positioning and timing more than raw stats.
+
+</Accordion>
+
+<Accordion title="Trolls">
+
+**Alignment**: Chaotic  
+**Home terrain**: Mountains, caves, hills  
+**Movement type**: `largefoot`
+
+Trolls are massive, chaotic brutes with natural regeneration. Every Troll and Troll Whelp has Regenerates (8 HP per turn), meaning they recover from damage steadily without requiring village access. Combined with their high base HP (Troll: 55 HP at level 2), they are extremely difficult to kill in sustained combat. They move like dwarves on mountain terrain and have devastating impact melee attacks.
+
+**Unit roster** (from `data/core/units/trolls/`): Troll Whelp → Troll/Troll Rocklobber → Troll Warrior/Troll Hero → Troll Great; Troll Shaman.
+
+**Strengths**:
+- Regenerates (8 HP/turn) makes trolls self-sustaining; no need for healer support
+- Very high HP even at low levels (Troll Whelp: 42 HP at level 1)
+- Mountain mobility identical to dwarves; excellent in rough terrain
+- Impact attacks are effective against many armor types and undead skeletons
+- Troll Shaman provides healing and a Slow ranged attack
+- Fearless trait means Troll Whelps and Trolls do not suffer the nighttime penalty disadvantage they otherwise would from their chaotic alignment during favorable hours (note: their alignment is chaotic, which benefits at night anyway)
+- Chaotic: +25% damage at night
+
+**Weaknesses**:
+- Only 4–5 movement; very slow on open terrain
+- Chaotic: −25% damage during daytime
+- Large unit size means fewer terrain types provide high defense
+- No ranged attack on basic Troll; must close to melee range
+- Rocklobber provides ranged impact but is slow and expensive
+- Weak against fire and cold attacks due to limited magical resistance
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Troll Whelp | 1 | 42 | 7×2 fist (impact); Regenerates; 4 moves |
+| Troll | 2 | 55 | 14×2 club (impact); Regenerates |
+| Troll Rocklobber | 2 | 51 | 14×2 ranged impact; Regenerates |
+| Troll Warrior | 3 | 68 | 20×2 melee; Regenerates |
+| Troll Great | 4 | 90 | 25×2 club; Regenerates; one of the highest HP totals |
+
+**Strategy**: Use regeneration as your sustainability advantage. Let trolls absorb punishment, retreat to regenerate, then re-engage. Push through mountains where enemy units pay 3 MP while you pay 1. Attack at night for maximum damage. Troll Whelps are among the most cost-effective level 1 units in the game due to their HP and self-healing.
+
+</Accordion>
+
+<Accordion title="Woses">
+
+**Alignment**: Lawful  
+**Home terrain**: Forest  
+**Movement type**: `treefolk`
+
+Woses are ancient tree-folk, deeply connected to forests. They are deceptively powerful — their unit description notes they are "utterly unwarlike, but possess a great strength." With the Ambush ability, Woses are invisible in forest hexes until an enemy moves adjacent to them. They also have Regenerates, healing 8 HP per turn naturally. As Lawful units, they gain the daytime bonus.
+
+**Unit roster** (from `data/core/units/wose/`): Wose → Elder Wose → Ancient Wose; Wose Sapling; Wose Shaman.
+
+**Strengths**:
+- Ambush ability: invisible in forests, enemy movement wasted on discovery
+- Regenerates (8 HP/turn): self-sustaining without villages
+- High HP for level (Wose: 52 HP at level 1)
+- Lawful: +25% daytime damage bonus
+- Devastating impact melee (13×2 crush at level 1)
+- Ancient Wose is among the hardest units in the game to kill (very high HP, Regenerates)
+
+**Weaknesses**:
+- Only 4 movement points; extremely slow
+- Very vulnerable to fire and cold attacks (poor magical resistance)
+- Ambush requires forest; useless on open terrain
+- No ranged attack; must close to melee range
+- High recruit cost (20 gold at level 1); not easy to mass-produce
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Wose | 1 | 52 | 13×2 impact crush; Ambush; Regenerates; 4 moves |
+| Elder Wose | 2 | 66 | 17×2 impact; Ambush; Regenerates |
+| Ancient Wose | 3 | 84 | 23×2 impact; Ambush; Regenerates; formidable late-game |
+| Wose Shaman | 2 | 44 | Heals +4; magical cold ranged |
+
+**Strategy**: Forest control is everything. Station Woses just inside forest edges where enemies must advance into the open to reach them — meanwhile your Woses fight from 60%+ defense. Ambush creates ambush zones where enemy scouts are destroyed for free. Pair with Elves for complementary forest coverage.
+
+</Accordion>
+
+<Accordion title="Drakes">
+
+**Alignment**: Lawful  
+**Home terrain**: Any (flying); prefer open terrain and warm climates  
+**Movement type**: `drakefly`
+
+Drakes are flying, fire-breathing warriors with hardened scales. They are Lawful, so they fight best during daytime. Their flight gives them 1 MP cost on all land terrain (including mountains and forest), making them exceptionally mobile. Drake scales provide good resistance to blade and impact but significant vulnerability to cold and pierce.
+
+**Unit roster** (from `data/core/units/drakes/`): Drake Fighter → Warrior → Blademaster/Enforcer/Thrasher; Drake Burner → Flare → Flameheart/Inferno/Armageddon; Drake Glider → Sky Drake → Hurricane Drake; Drake Clasher → Warden → Arbiter.
+
+**Strengths**:
+- Flight: 1 MP cost on all passable terrain; no terrain movement penalty
+- Fire breath attacks are ranged, allowing them to attack without retaliation if the enemy lacks ranged
+- Blade resistance (90% on fighters = 10% resistance) and decent impact resistance
+- Drake Glider line provides fast aerial scouting with Skirmisher
+- Lawful: strong daytime damage bonus
+- Flameheart line specializes in fire ranged attacks; devastating against Woses and cold-vulnerable units
+- Drake Clasher line specializes in melee with Firststrike
+
+**Weaknesses**:
+- Cold attacks deal 50% extra damage to drakes (cold resistance = 150 in `DRAKEFLY_RESISTANCE`, meaning 50% more damage taken)
+- Pierce attacks bypass drake scales (pierce=110; 10% vulnerability)
+- Cave movement is expensive (3 MP) despite being flyers
+- No healing unit in the standard drake roster
+- Consistent defense value (typically 30%) regardless of terrain; cannot exploit high-defense positions
+- Expensive recruitment costs for upper-tier units
+
+**Key units**:
+
+| Unit | Level | HP | Notable |
+|------|-------|----|---------|
+| Drake Fighter | 1 | 39 | 7×3 blade + 3×3 fire breath; flying |
+| Drake Burner | 1 | 35 | 4×4 fire ranged; Marksman |
+| Drake Glider | 1 | 34 | 7 moves; Skirmisher; fast scout |
+| Drake Clasher | 1 | 42 | 8×3 melee; Firststrike |
+| Drake Flameheart | 3 | 70 | 9×3 fire ranged; strong leadership unit |
+
+**Strategy**: Exploit aerial mobility for rapid positioning. Send Drake Gliders ahead to scout and capture villages before the enemy can react. Attack with fire breath against Woses, forests, and units with cold immunity. Keep drakes away from ice mages, cold attacks, and elf archers, who can chip away at their vulnerabilities. Push hard during daytime with the Lawful bonus.
+
+</Accordion>
+
+<Accordion title="Dunefolk">
+
+**Alignment**: Lawful (most), Liminal (some advanced units)  
+**Home terrain**: Desert, sand, open terrain  
+**Movement type**: `dunearmoredfoot` (heavy), `dunefoot` (light)
+
+Dunefolk are a recently formalized Wesnoth faction representing desert-dwelling warriors. Their roster is diverse — covering heavy infantry, cavalry, fire units, alchemists, and horse archers — and some advanced units have the Liminal alignment, which makes them neither strongly day nor night oriented. They excel in desert terrain where most other factions are slowed and exposed.
+
+**Unit roster** (from `data/core/units/dunefolk/`): Dune Soldier → Swordsman/Spearguard/Captain/Warmaster; Dune Rider → Raider/Horse Archer; Dune Herbalist → Apothecary/Alchemist; Dune Burner → Scorcher/Firetrooper; Dune Skirmisher → Rover/Explorer; Dune Falconer → Sky Hunter; Dune Luminary; Dune Strider.
+
+**Strengths**:
+- Desert mobility: 1 MP cost in sand and desert terrain; high defense on sand (40–50%)
+- Diverse unit roster covering infantry, cavalry, ranged, and magic roles
+- Alchemist/Apothecary line provides healing and poison capabilities
+- Horse Archer line provides mounted ranged fire with solid mobility
+- Burner/Scorcher line has fire ranged attacks; devastating against Woses and cold targets
+- Falconer line provides aerial scouts
+- Some Liminal units (Explorer, Wayfarer) avoid time-of-day penalty entirely at dawn/dusk
+- Dune Soldier line has 10% blade resistance built in
+
+**Weaknesses**:
+- Slow in forests and rough terrain compared to their desert speed
+- Lawful units still suffer the −25% nighttime penalty
+- No single dominant faction mechanic; strength comes from roster variety, which requires larger knowledge base
+- Liminal units at −25% during both full day and full night create awkward timing decisions
+- Relatively new faction; less campaign content than older factions
+
+**Key units**:
+
+| Unit | Level | HP | Alignment | Notable |
+|------|-------|----|-----------|---------|
+| Dune Soldier | 1 | 41 | Lawful | 11×2 blade; blade resistance |
+| Dune Rider | 1 | 38 | Lawful | Mounted; fast scouting |
+| Dune Herbalist | 1 | 32 | Neutral | Heals +4; Cures poison |
+| Dune Burner | 1 | 36 | Lawful | 4×4 fire ranged |
+| Dune Explorer | 2 | 46 | Liminal | 6×4 axe + 8×3 ranged; mobile skirmisher |
+| Dune Luminary | 2 | 44 | Liminal | Illuminates ability; strong support |
+
+**Strategy**: Control desert hexes for the movement advantage. Use Herbalists to sustain your army and cure poison — Dunefolk have multiple units that interact with poison (application and curing). The Liminal units are best deployed at dawn and dusk when their penalty disappears; use them for dawn raids where Lawful units are also at neutral strength. Mix fire units against plant-type enemies.
+
+</Accordion>
+
+</AccordionGroup>
+
+---
+
+## Faction alignment quick reference
+
+| Alignment | Peak time | Units | Strategy |
+|-----------|-----------|-------|----------|
+| **Lawful** | Dawn, Morning, Afternoon | Loyalists, Drakes, Merfolk, Woses, Dunefolk | Push during daytime; defend or heal at night |
+| **Neutral** | Always equal | Elves, Dwarves, Nagas | No timing dependency; pure positioning game |
+| **Chaotic** | Dusk, Night, Underground | Orcs, Undead, Trolls, Saurians | Strike at night; hold terrain during day |
+| **Liminal** | Dawn, Dusk only | Some Dunefolk units | Attack at twilight turns for zero penalty |
+
+<Tip>
+When building a force for a campaign scenario, check whether the map has underground sections (permanent night) or if the scenario has a tight turn limit. Underground maps strongly favor Chaotic factions; tight turn limits favor fast Lawful forces that can end the fight before their bonus fades.
+</Tip>

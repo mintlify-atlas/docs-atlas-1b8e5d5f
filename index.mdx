@@ -1,97 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "The Battle for Wesnoth"
+description: "An open-source, turn-based tactical strategy game with a high fantasy theme. Fight for the throne, command armies, and forge your legend."
 ---
 
-## Setting up
+Welcome to the official documentation for **The Battle for Wesnoth** — a free, open-source turn-based strategy game set in a rich high-fantasy world. Whether you're a new player learning the ropes, a veteran seeking advanced tactics, or a creator building your own campaigns and mods, you'll find everything you need here.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get Wesnoth running on Windows, macOS, Linux, or mobile. Available on Steam, itch.io, Flatpak, and more.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Jump into your first battle. Learn the hex grid, move your units, and win your first scenario.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Gameplay Guide" icon="chess-knight" href="/gameplay/basics">
+    Master combat mechanics, terrain effects, unit traits, time of day, and the fog of war.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Campaigns" icon="map" href="/campaigns/overview">
+    Explore the 20+ built-in campaigns spanning Wesnoth's epic lore — from the Heir to the Throne to the Hammer of Thursagan.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Create your own content
 
-Everything you need to create world-class documentation.
+Wesnoth is highly moddable. The entire game — campaigns, units, maps, and AI — is defined in open, human-readable formats that anyone can edit.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="WML Basics" icon="code" href="/modding/wml-basics">
+    Learn Wesnoth Markup Language, the declarative format used to define every scenario, unit, and event in the game.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Lua Scripting" icon="scroll" href="/modding/lua-scripting">
+    Use the Lua scripting API to create dynamic events, custom AI behavior, and complex game logic.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Map & Scenario Editor" icon="pencil" href="/editor/using-the-editor">
+    Use the built-in editor to design maps with hundreds of terrain types and build playable scenarios.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Publishing Add-ons" icon="upload" href="/advanced/publishing-add-ons">
+    Share your campaigns, eras, and map packs with the community through the in-game add-on server.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Getting started in 3 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install the game">
+    Download Wesnoth from [Steam](https://store.steampowered.com/app/599390/Battle_for_Wesnoth/), [itch.io](https://wesnoth.itch.io/battle-for-wesnoth), [Flathub](https://flathub.org/apps/details/org.wesnoth.Wesnoth), or your platform's package manager. See the full [Installation guide](/installation) for all options.
+  </Step>
+  <Step title="Play the tutorial and first campaign">
+    Start with the **Tutorial** from the main menu to learn movement and combat basics, then dive into **Heir to the Throne** — the classic introductory campaign that follows Prince Konrad's quest to reclaim the throne of Wesnoth.
+  </Step>
+  <Step title="Explore multiplayer and add-ons">
+    Connect to the official multiplayer server to challenge other players, or browse the **Add-ons** menu in-game to download hundreds of community-created campaigns, eras, and maps.
+  </Step>
+</Steps>
+
+## About the project
+
+The Battle for Wesnoth has been developed by volunteers around the world since 2003. It is licensed under the **GNU GPL v2+** and is completely free to play and modify. Contributions of code, art, music, translations, and campaigns are always welcome.
+
+<CardGroup cols={2}>
+  <Card title="Contributing" icon="heart" href="/contributing/building-from-source">
+    Learn how to build from source, follow coding standards, and submit pull requests.
+  </Card>
+  <Card title="Multiplayer" icon="users" href="/multiplayer/playing-online">
+    Play against friends or strangers online. Find servers, join lobbies, and understand ranked play.
+  </Card>
+</CardGroup>

@@ -1,0 +1,296 @@
+---
+title: "Hosting a Multiplayer Server"
+description: "How to build and run wesnothd, the Battle for Wesnoth dedicated server, for LAN parties or internet play."
+---
+
+`wesnothd` is the dedicated multiplayer server daemon for The Battle for Wesnoth. It manages the lobby, relays game state between clients, handles nick registration, enforces bans, and saves replays. You can run your own instance for LAN play, a private group, or a public internet server.
+
+<Note>
+  The official server at `server.wesnoth.org` runs `wesnothd`. Everything described here is the same software.
+</Note>
+
+---
+
+## Building wesnothd
+
+`wesnothd` is built from the same source tree as the game client. You need only enable it at configure time.
+
+<CodeGroup>
+
+```bash SCons
+# Build only wesnothd (no game client)
+scons wesnothd
+
+# Or build both the game and the server together
+scons wesnoth wesnothd
+```
+
+```bash CMake
+# Configure with server enabled
+cmake -DENABLE_SERVER=ON -DENABLE_GAME=OFF ..
+
+# Then build
+make wesnothd
+
+# Build game and server together
+cmake -DENABLE_SERVER=ON -DENABLE_GAME=ON ..
+make
+```
+
+</CodeGroup>
+
+The resulting binary is `wesnothd` (or `wesnothd.exe` on Windows). On most Linux distributions it is also available as a package:
+
+```bash package managers
+# Debian / Ubuntu
+sudo apt install wesnoth-server
+
+# Fedora
+sudo dnf install wesnoth-server
+
+# Arch Linux
+sudo pacman -S wesnoth  # server is included in the main package
+```
+
+---
+
+## Running the server
+
+### Basic startup
+
+```bash basic
+# Listen on the default port (15000) with no config file
+wesnothd
+
+# Specify a config file
+wesnothd -c /etc/wesnothd/server.cfg
+
+# Listen on a custom port
+wesnothd -p 14999
+
+# Run as a background daemon (Linux/macOS only)
+wesnothd -d -c /etc/wesnothd/server.cfg
+```
+
+### All command-line options
+
+| Option | Short | Description |
+|---|---|---|
+| `--config <path>` | `-c` | Path to the server configuration file. |
+| `--port <port>` | `-p` | TCP port to bind. Default: `15000`. |
+| `--daemon` | `-d` | Fork and run as a background daemon (Linux/macOS). |
+| `--verbose` | `-v` | Set all log domains to debug level. |
+| `--log-<level>=<domain>` | | Set severity for a specific log domain. Levels: `error`, `warning`, `info`, `debug`. Use `all` for every domain. |
+| `--keepalive` | | Enable TCP keepalive on client sockets. |
+| `--dump-wml` | `-w` | Print all WML sent to clients to stdout (diagnostic use). |
+| `--version` | `-V` | Print the server version and exit. |
+| `--help` | `-h` | Show usage summary and exit. |
+
+<Warning>
+  `--daemon` is not supported on Windows. On Windows, use a service manager or run `wesnothd` directly in a terminal session.
+</Warning>
+
+---
+
+## Server configuration file
+
+The configuration file uses Wesnoth Markup Language (WML). Pass its path with `-c`. If you omit `-c`, the server starts with built-in defaults, which is suitable for a quick LAN game but insufficient for a persistent public server.
+
+```wml server.cfg
+# Example wesnothd configuration file
+
+[server]
+    # Port to listen on (overrides the -p flag if set here)
+    # port=15000
+
+    # Administrator password. Set this to enable admin commands.
+    passwd=change_me_before_exposing_to_internet
+
+    # Message of the day shown to clients on connect.
+    motd="Welcome to my Wesnoth server!"
+
+    # Server identifier (required when using database/forum integration).
+    id=my_server
+
+    # Versions of the game client this server will accept.
+    # Defaults to the exact version the server binary was compiled from.
+    # versions_accepted=1.18,1.18.0,1.18.1
+
+    # Maximum simultaneous connections from a single IP address (0 = unlimited).
+    connections_allowed=5
+
+    # Chat flood control: max messages per time period.
+    max_messages=4
+    messages_time_period=10
+
+    # Maximum number of IP/nick pairs to log for abuse tracking.
+    max_ip_log_size=500
+
+    # Comma-separated list of usernames that are never allowed (glob patterns).
+    # Default blocks names containing "admin", "server", "moderator", etc.
+    # disallow_names=*admin*,*server*
+
+    # Require all connecting users to be registered (forum account).
+    deny_unregistered_login=no
+
+    # Save replays of completed games to disk.
+    save_replays=no
+    replay_save_path=/var/lib/wesnothd/replays/
+
+    # Path to the FIFO control socket (Linux/macOS only).
+    # Default: /var/run/wesnothd/socket
+    fifo_path=/var/run/wesnothd/socket
+
+    # Seconds to wait for all games to finish before shutting down gracefully.
+    # lan_server=0
+
+    # Allow remote shutdown via the FIFO interface.
+    allow_remote_shutdown=no
+
+    # Consecutive failed login attempts before an IP is temporarily banned.
+    failed_logins_limit=10
+    failed_logins_ban=3600
+    failed_logins_buffer_size=500
+
+    # TLS certificate and key for encrypted connections (optional).
+    # [tls]
+    #     enabled=yes
+    #     fullchain=/etc/letsencrypt/live/example.com/fullchain.pem
+    #     private_key=/etc/letsencrypt/live/example.com/privkey.pem
+    # [/tls]
+[/server]
+```
+
+<Note>
+  The configuration file is re-read on SIGHUP (`kill -HUP <pid>`) without restarting the server. Most settings take effect immediately on reload. The FIFO path is the exception: changing it requires a restart.
+</Note>
+
+---
+
+## Connecting clients to your server
+
+Once `wesnothd` is running, players connect from the in-game multiplayer menu:
+
+<Steps>
+  <Step title="Open Multiplayer in the game client">
+    From the main menu, select **Multiplayer**, then **Connect to Server**.
+  </Step>
+  <Step title="Enter the server address">
+    Replace `server.wesnoth.org` with your server's hostname or IP address. If you changed the port from the default, append it with a colon: `192.168.1.10:14999`.
+  </Step>
+  <Step title="Log in">
+    Enter a username. If `deny_unregistered_login` is `no` (default), no password is required for guests. If you have configured forum authentication, registered users will be challenged for their password.
+  </Step>
+</Steps>
+
+### Port requirements
+
+| Protocol | Port | Purpose |
+|---|---|---|
+| TCP | 15000 (default) | All client–server communication |
+
+If the server is behind a NAT router or firewall, forward TCP port 15000 (or your chosen port) to the server machine. No UDP ports are required.
+
+---
+
+## The FIFO control interface
+
+On Linux and macOS, `wesnothd` creates a named pipe (FIFO) at the path specified by `fifo_path` (default: `/var/run/wesnothd/socket`). You can send administrative commands to the running server by writing to this file without interrupting service.
+
+```bash fifo usage
+# Send a command to the running server
+echo "msg Server will restart in 5 minutes." > /var/run/wesnothd/socket
+
+# Broadcast a lobby message
+echo "lobbymsg Maintenance window at 22:00 UTC." > /var/run/wesnothd/socket
+
+# Shut down gracefully once all games finish
+echo "shut_down" > /var/run/wesnothd/socket
+```
+
+### Available admin commands
+
+| Command | Description |
+|---|---|
+| `msg <text>` | Broadcast a message to all connected players. |
+| `lobbymsg <text>` | Broadcast a message to players in the lobby. |
+| `motd [<message>]` | Get or set the message of the day. |
+| `status [<mask>]` | Show connected players matching optional name mask. |
+| `games` | List all active games. |
+| `stats` | Print connection and game statistics. |
+| `metrics` | Print internal server performance metrics. |
+| `ban <mask> <time> <reason>` | Ban an IP mask for a duration (e.g., `ban 192.168.1.* 1h Spam`). |
+| `unban <ipmask>` | Remove a ban by IP mask. |
+| `kick <mask> [<reason>]` | Disconnect players matching the name/IP mask. |
+| `kickban <mask> <time> <reason>` | Kick and immediately ban. |
+| `bans [deleted] [<ipmask>]` | List active (or deleted) bans. |
+| `clones` | List IP addresses with more than one active connection. |
+| `searchlog <mask>` | Search the IP/nick connection log. |
+| `pm <nickname> <message>` | Send a private message to a player. |
+| `adminmsg <message>` | Send a message flagged as coming from an admin. |
+| `roll <sides>` | Roll a die with the given number of sides. |
+| `stopgame <nick> [<reason>]` | Force-end the game a player is in. |
+| `dul [yes\|no]` | Toggle `deny_unregistered_login` at runtime. |
+| `shut_down` | Begin graceful shutdown (waits for all games to end). |
+| `restart` | Launch a new server process using `restart_command` from config. |
+| `reset_queues` | Clear the matchmaking queue state. |
+| `help` | Print the full list of available commands. |
+
+<Warning>
+  The FIFO is a local Unix socket. Anyone with write access to the socket file can issue admin commands, including `shut_down`. Set appropriate file permissions: typically `chown wesnothd:wesnothd` and `chmod 660`.
+</Warning>
+
+---
+
+## Running as a system service
+
+For a persistent public server on Linux, run `wesnothd` as a systemd service.
+
+```ini wesnothd.service
+[Unit]
+Description=Battle for Wesnoth multiplayer server
+After=network.target
+
+[Service]
+Type=simple
+User=wesnothd
+Group=wesnothd
+ExecStart=/usr/bin/wesnothd -c /etc/wesnothd/server.cfg
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash systemd
+# Install and enable
+sudo cp wesnothd.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now wesnothd
+
+# Check status
+sudo systemctl status wesnothd
+
+# Reload config without restarting
+sudo kill -HUP $(pidof wesnothd)
+```
+
+---
+
+## LAN games without a dedicated server
+
+For a quick LAN session without running `wesnothd`, the game client can host directly:
+
+<Steps>
+  <Step title="One player selects Host Networked Game">
+    In the Multiplayer menu, select **Host Networked Game** instead of connecting to a server. The game client acts as a minimal server.
+  </Step>
+  <Step title="Other players connect to the host's IP">
+    Other players on the same network select **Connect to Server** and enter the host's local IP address (e.g., `192.168.1.5`) on port 15000.
+  </Step>
+</Steps>
+
+<Note>
+  Client-hosted games do not provide the lobby, replay saving, ban management, or FIFO interface that `wesnothd` offers. For anything beyond a one-off session, running a full `wesnothd` instance is recommended.
+</Note>

@@ -1,0 +1,334 @@
+---
+title: "Multiplayer Add-ons"
+description: How to create and structure multiplayer add-ons for The Battle for Wesnoth, including eras, scenarios, map packs, and modifications.
+---
+
+Multiplayer add-ons extend Wesnoth's online and local multiplayer experience. Unlike single-player campaigns, multiplayer content is loaded from the lobby and must follow stricter synchronization rules. This page covers the four main categories of multiplayer add-on and how to build each one.
+
+## Add-on categories
+
+<CardGroup cols={2}>
+  <Card title="Era" icon="shield">
+    Defines factions with unique leaders, unit rosters, and recruit lists. Eras are selected in the lobby before choosing a scenario.
+  </Card>
+  <Card title="Scenario / Map" icon="map">
+    A single playable multiplayer map. Uses the `[multiplayer]` tag. Can be standalone or part of a map pack.
+  </Card>
+  <Card title="Map pack" icon="layers">
+    A collection of multiple `[multiplayer]` scenarios bundled in one add-on. Players see each map listed separately in the lobby.
+  </Card>
+  <Card title="Modification" icon="wrench">
+    Changes game rules, unit stats, or other global settings for any scenario. Loaded alongside eras and scenarios.
+  </Card>
+</CardGroup>
+
+## Campaigns vs. multiplayer add-ons
+
+| Feature | Campaign add-on | Multiplayer add-on |
+|---------|-----------------|-------------------|
+| WML tag | `[campaign]` | `[multiplayer]`, `[era]`, `[modification]` |
+| Entry point | `first_scenario=` key | Lobby scenario/era list |
+| Saves | Per-scenario saves with carry-over | Host saves only; no carry-over by default |
+| Sync | Not required | All actions must be deterministic and synced |
+| Player count | Usually single-player | Two or more players |
+| Difficulty | `[difficulty]` tag | Host configures at lobby |
+
+A campaign can be both SP and MP by setting `type=campaign_sp_mp` in its `[campaign]` tag and providing `min_players`/`max_players` keys. Purely multiplayer campaigns use `type=campaign_mp`.
+
+<Warning>
+In multiplayer, all non-visual game logic must produce identical results on every client. Avoid using `wesnoth.random()` outside of WML events, and do not rely on local file paths or per-client variables for anything that affects game state.
+</Warning>
+
+## The `[era]` tag
+
+An era defines a set of factions that players choose from in the lobby. Place the `[era]` tag in your add-on's WML files (typically `_main.cfg`):
+
+```cfg
+[era]
+    id=my_era
+    name= _ "Age of Iron"
+    description= _ "Two factions of heavy infantry fight for dominance."
+
+    [multiplayer_side]
+        id=my_ironclad_faction
+        name= _ "Iron Legion"
+        description= _ "Heavy armor, slow but resilient."
+        image=units/my_addon/ironclad_icon.png
+        leader=Heavy Infantryman,Sergeant
+        random_leader=Heavy Infantryman,Sergeant
+        recruit=Spearman,Bowman,Heavy Infantryman
+        gold=130
+        income=2
+        color=red
+    [/multiplayer_side]
+
+    [multiplayer_side]
+        id=my_skirmisher_faction
+        name= _ "Shadow Rangers"
+        description= _ "Light skirmishers who excel at ambush."
+        image=units/my_addon/ranger_icon.png
+        leader=Ranger,Rogue
+        random_leader=Ranger,Rogue
+        recruit=Thief,Poacher,Footpad
+        gold=120
+        color=green
+    [/multiplayer_side]
+[/era]
+```
+
+### Key `[era]` attributes (from `data/schema/core/addons.cfg`)
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `id` | Yes | Unique identifier used to reference this era from scenarios. |
+| `name` | No | Translatable display name shown in the lobby. |
+| `description` | No | Short translatable description. |
+| `force_modification` | No | Comma-separated list of modification IDs that must be active when this era is used. |
+| `allow_scenario` | No | Whitelist of scenario IDs compatible with this era. |
+| `disallow_scenario` | No | Blacklist of scenario IDs that cannot use this era. |
+| `allow_new_game` | No | Default `yes`. Set to `no` to hide the era from the lobby. |
+| `auto_sort` | No | Sort order for factions (`ascending` or `descending`). Default `ascending`. |
+| `hide_help` | No | If `yes`, suppress in-game help for this era's units. |
+
+### `[multiplayer_side]` attributes
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `id` | Yes | Unique identifier for this faction. |
+| `name` | No | Display name shown in the faction dropdown. |
+| `description` | No | Tooltip description in the faction picker. |
+| `image` | No | Preview image shown in the faction picker. |
+| `leader` | No | Comma-separated list of valid leader unit types. |
+| `random_leader` | No | Leader types available when random faction is chosen. |
+| `recruit` | No | Default recruit list for this faction. |
+| `random_faction` | No | If `yes`, this is a "random" meta-faction that picks from `choices=`. |
+| `terrain_liked` | No | Terrain types this faction prefers (for random map placement). |
+| `gold` | No | Starting gold. Defaults to 100. |
+| `income` | No | Income per turn in addition to villages. |
+| `color` | No | Side color name (e.g. `red`, `blue`, `green`). |
+
+### Era options
+
+Eras can expose lobby options that let players customize rules:
+
+```cfg
+[era]
+    id=my_era
+    name= _ "Age of Iron"
+    [options]
+        [checkbox]
+            id=enable_upkeep_reduction
+            name= _ "Reduced Upkeep"
+            description= _ "Units cost half upkeep."
+            default=no
+        [/checkbox]
+        [slider]
+            id=gold_multiplier
+            name= _ "Starting Gold Multiplier"
+            min=50
+            max=200
+            step=25
+            default=100
+        [/slider]
+    [/options]
+    # ...
+[/era]
+```
+
+Option values are accessible in WML via `$options.era.enable_upkeep_reduction`.
+
+## The `[multiplayer]` tag
+
+A standalone multiplayer map uses `[multiplayer]`. It inherits all keys from `[scenario]` and adds MP-specific ones:
+
+```cfg
+[multiplayer]
+    id=my_mp_scenario
+    name= _ "Battle at the Crossing"
+    description= _ "Two players fight over a river crossing."
+    map_file=maps/my_mp_map.map
+    turns=40
+    mp_village_gold=2
+    mp_village_support=1
+    mp_fog=yes
+    require_scenario=no
+
+    [side]
+        side=1
+        team_name=north
+        user_team_name= _ "North"
+        allow_player=yes
+        gold=200
+        [ai]
+            aggression=0.5
+        [/ai]
+    [/side]
+
+    [side]
+        side=2
+        team_name=south
+        user_team_name= _ "South"
+        allow_player=yes
+        gold=200
+    [/side]
+
+    [event]
+        name=start
+        [message]
+            speaker=narrator
+            message= _ "Capture the bridge to win!"
+        [/message]
+    [/event]
+[/multiplayer]
+```
+
+### MP-specific `[multiplayer]` keys
+
+| Key | Description |
+|-----|-------------|
+| `mp_fog` | Default fog-of-war setting for the lobby. Players can override. |
+| `mp_shroud` | Default shroud setting. |
+| `mp_village_gold` | Default gold per village per turn. |
+| `mp_village_support` | Default free upkeep provided by each village. |
+| `force_modification` | Modifications that must be active for this scenario. |
+| `require_scenario` | If `yes`, players must download the scenario to join. Default depends on server config. |
+| `define` | Preprocessor define set when loading this scenario. Useful for conditional content. |
+| `carryover_report` | Whether to show the carryover report between linked MP scenarios. |
+
+## Map packs
+
+A map pack bundles multiple `[multiplayer]` scenarios in one add-on directory. There is no separate `[map_pack]` WML tag — the pack type is set in the `.pbl` file as `type=map_pack`. Inside the add-on, each map gets its own `[multiplayer]` block:
+
+```cfg
+# my_map_pack/_main.cfg
+#textdomain wesnoth-my_map_pack
+
+[multiplayer]
+    id=my_pack_map1
+    name= _ "River Crossing"
+    map_file=maps/river_crossing.map
+    turns=40
+    # ...
+[/multiplayer]
+
+[multiplayer]
+    id=my_pack_map2
+    name= _ "Mountain Pass"
+    map_file=maps/mountain_pass.map
+    turns=50
+    # ...
+[/multiplayer]
+
+[multiplayer]
+    id=my_pack_map3
+    name= _ "Desert Oasis"
+    map_file=maps/desert_oasis.map
+    turns=30
+    # ...
+[/multiplayer]
+```
+
+All maps appear as separate entries in the scenario list in the multiplayer lobby.
+
+## The `[modification]` tag
+
+Modifications apply global changes to any game session. They are loaded in addition to the era and scenario, and can override unit stats, add new abilities, change game rules, or inject event handlers.
+
+```cfg
+[modification]
+    id=my_ruleset_mod
+    name= _ "Iron War Ruleset"
+    description= _ "Halves upkeep for all units and increases village gold."
+    type=mod_mp
+
+    [event]
+        name=start
+        [modify_turns]
+            value=1
+        [/modify_turns]
+    [/event]
+
+    [event]
+        name=new turn
+        [store_villages]
+            variable=all_villages
+        [/store_villages]
+        [foreach]
+            array=all_villages
+            [do]
+                [modify_side]
+                    side=$all_villages[$i].owner
+                    income=1
+                [/modify_side]
+            [/do]
+        [/foreach]
+        [clear_variable]
+            name=all_villages
+        [/clear_variable]
+    [/event]
+[/modification]
+```
+
+### `[modification]` keys
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `id` | Yes | Unique identifier. |
+| `name` | No | Translatable display name. |
+| `description` | No | Translatable description shown in the lobby. |
+| `type` | Yes | Add-on type. Use `mod_mp` for multiplayer modifications. |
+| `require_modification` | No | If `yes`, players must have this mod installed to join. Default `no`. |
+| `allow_new_game` | No | Default `yes`. |
+| `allow_era` / `disallow_era` | No | Restrict which eras this modification works with. |
+| `allow_modification` / `disallow_modification` | No | Compatibility with other modifications. |
+
+## Testing multiplayer add-ons locally
+
+<Steps>
+  <Step title="Install the add-on">
+    Place your add-on directory in your Wesnoth user data folder. On Linux: `~/.local/share/wesnoth/<version>/data/add-ons/my_addon/`. On Windows: `%APPDATA%\Wesnoth\<version>\data\add-ons\my_addon\`.
+  </Step>
+  <Step title="Launch two instances">
+    Start two separate Wesnoth processes. On Linux you can run `wesnoth &` twice in a terminal, or start two windows from your application launcher.
+  </Step>
+  <Step title="Host from instance 1">
+    In the first instance, go to Multiplayer → Create Game. Select your era and/or scenario. Configure the game settings and click OK to start the lobby.
+  </Step>
+  <Step title="Join from instance 2">
+    In the second instance, go to Multiplayer → Local Network Game, or connect to `localhost`. You should see the game hosted by the first instance.
+  </Step>
+  <Step title="Start and test">
+    Once both players are in the lobby, start the game. You can test both sides simultaneously by switching windows.
+  </Step>
+</Steps>
+
+<Tip>
+Enable the WML console (`--debug` flag or `~` in-game on debug builds) to inspect variable state during testing. Use `[wml_message logger=debug message=...]` to log values without chat spam.
+</Tip>
+
+## Common pitfalls
+
+<AccordionGroup>
+  <Accordion title="Sync errors and OOS (Out of Sync)">
+    OOS errors occur when clients produce different game states. Common causes:
+    - Using `wesnoth.random()` (Lua) outside of a synced context — use `helper.rand()` or `[set_variable] formula=` instead.
+    - Reading from the filesystem or user preferences to affect game state.
+    - Calling WML actions in `[event] name=draw` or other non-synced events.
+    - Side effects in `[lua]` blocks that depend on client-local state.
+  </Accordion>
+  <Accordion title="Missing dependencies">
+    If your scenario requires a specific era, set `require_scenario=yes` in your `[multiplayer]` tag and list the era in the `.pbl` `dependencies=` field. Otherwise, players without the era will see broken factions.
+  </Accordion>
+  <Accordion title="Faction not appearing in lobby">
+    Check that your era's `[multiplayer_side]` entries have unique `id=` values and that the era itself has a unique `id=`. Duplicate IDs are silently ignored by the engine.
+  </Accordion>
+  <Accordion title="Map not appearing in scenario list">
+    The `[multiplayer]` tag must have a unique `id=` value across all installed add-ons. If two add-ons define the same scenario `id`, only the first one loaded will be visible.
+  </Accordion>
+  <Accordion title="Options not accessible in WML">
+    Era and modification options are only available after game start, not during scenario loading. Access them from a `[event] name=prestart` or `[event] name=start` handler.
+  </Accordion>
+  <Accordion title="AI behavior differs from SP testing">
+    In multiplayer, AI actions are executed on the host and replayed on clients. Lua AI code that reads local state (e.g. display info) may work differently. Keep AI logic in WML-visible actions and avoid using purely local Lua state.
+  </Accordion>
+</AccordionGroup>

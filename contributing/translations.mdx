@@ -1,0 +1,223 @@
+---
+title: "Contributing Translations"
+description: "How to translate The Battle for Wesnoth into other languages using the gettext-based translation system."
+---
+
+Wesnoth uses the standard GNU **gettext** system for internationalization. Translations are organized into separate domains — one for the engine and each major campaign or content area — so translators can work on the parts they care about without dealing with the entire string database at once.
+
+<Info>
+  For the official, detailed how-to on submitting translations, see the [WesnothTranslationsHowTo](https://wiki.wesnoth.org/WesnothTranslationsHowTo) wiki page.
+</Info>
+
+## How gettext works in Wesnoth
+
+Wesnoth extracts all user-visible strings from C++, WML (`.cfg`), and Lua (`.lua`) source files into **PO Template** (`.pot`) files. Translators work on **PO** (`.po`) files — one per language per domain. At build time, these are compiled into binary **MO** files that the game loads at runtime.
+
+The `po/` directory at the root of the repository contains all translation domains. Each subdirectory is a self-contained domain with its own `.pot` template and one `.po` file per supported language:
+
+```
+po/
+├── wesnoth/           # Engine strings (menus, UI, preferences)
+│   ├── wesnoth.pot    # Template — do not edit directly
+│   ├── de.po          # German translation
+│   ├── fr.po          # French translation
+│   └── ...
+├── wesnoth-lib/       # Shared library strings
+├── wesnoth-httt/      # Campaign: Heir to the Throne
+├── wesnoth-tutorial/  # Tutorial strings
+├── wesnoth-units/     # Unit descriptions
+├── wesnoth-help/      # In-game help text
+├── wesnoth-editor/    # Map editor strings
+├── wesnoth-multiplayer/ # Multiplayer lobby strings
+└── ...
+```
+
+## Translation domains
+
+Wesnoth splits its strings across many domains so translators can work independently on different parts of the game. The full list of domains is:
+
+| Domain | Content |
+|---|---|
+| `wesnoth` | Core engine: menus, UI, preferences, main game strings |
+| `wesnoth-lib` | Shared library strings used across the engine |
+| `wesnoth-editor` | Map editor interface |
+| `wesnoth-help` | In-game help system |
+| `wesnoth-multiplayer` | Multiplayer lobby and network strings |
+| `wesnoth-units` | Unit names and descriptions |
+| `wesnoth-tutorial` | Tutorial campaign |
+| `wesnoth-httt` | Campaign: Heir to the Throne |
+| `wesnoth-h2tt` | Campaign: Heir to the Throne (classic version) |
+| `wesnoth-did` | Campaign: Descent into Darkness |
+| `wesnoth-dod` | Campaign: Dusk of Dawn |
+| `wesnoth-dw` | Campaign: Dead Water |
+| `wesnoth-ei` | Campaign: Eastern Invasion |
+| `wesnoth-l` | Campaign: Liberty |
+| `wesnoth-low` | Campaign: Legend of Wesmere |
+| `wesnoth-nr` | Campaign: Northern Rebirth |
+| `wesnoth-pap` | Campaign: Of Pearls and Pirates |
+| `wesnoth-sof` | Campaign: Secrets of the Ancients |
+| `wesnoth-sota` | Campaign: Sceptre of Fire |
+| `wesnoth-sotbe` | Campaign: Son of the Black Eye |
+| `wesnoth-tb` | Campaign: Two Brothers |
+| `wesnoth-tdg` | Campaign: The Deceiver's Gambit |
+| `wesnoth-thot` | Campaign: The Hammer of Thursagan |
+| `wesnoth-trow` | Campaign: The Rise of Wesnoth |
+| `wesnoth-tsg` | Campaign: The South Guard |
+| `wesnoth-utbs` | Campaign: Under the Burning Suns |
+| `wesnoth-wc` | Campaign: World Conquest |
+| `wesnoth-wof` | Campaign: Winds of Fate |
+| `wesnoth-anl` | Multiplayer add-on strings |
+| `wesnoth-tools` | Developer tools |
+| `wesnoth-manpages` | Manual pages |
+| `wesnoth-manual` | Player manual |
+
+## Supported languages
+
+The `po/LINGUAS` file lists all language codes that have active translation files:
+
+```
+af ang@latin ar bg bn ca ca_ES@valencia cs cy da de el en_GB en@shaw
+es es_419 eo et eu fi fr ga gd gl grc he hr hu id is it ja ko la lt
+lv mk mr my nl nb_NO pl pt pt_BR racv ro ru sk sl sr sr@ijekavian
+sr@ijekavianlatin sr@latin sv tl tr uk vi zh_CN zh_TW
+```
+
+## The `.pot` template file
+
+Each domain has a `.pot` (PO Template) file generated from the source code — for example, `po/wesnoth/wesnoth.pot`. This file contains all translatable strings with empty `msgstr` fields. The header shows key metadata:
+
+```po
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Wesnoth development team
+# This file is distributed under the same license as the PACKAGE package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: https://bugs.wesnoth.org/\n"
+"POT-Creation-Date: 2026-03-23 18:10-0500\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+```
+
+<Warning>
+  Never edit `.pot` files directly. They are auto-generated from source code. Edit only the `.po` files for your language.
+</Warning>
+
+## Working with `.po` files
+
+A `.po` file maps source strings (`msgid`) to translated strings (`msgstr`). For example, a German `.po` entry looks like:
+
+```po
+#. [advanced_preference]: type=combo
+#: data/advanced_preferences.cfg:4
+msgid "Compress saved games"
+msgstr "Gespeicherte Spiele komprimieren"
+```
+
+Lines beginning with `#.` are extracted comments from source code. Lines beginning with `#:` show where the string is used.
+
+### Updating a `.po` file from the template
+
+When new strings are added to the source, update your `.po` file by merging it with the latest `.pot`:
+
+```bash
+cd po/wesnoth
+msgmerge --update de.po wesnoth.pot
+```
+
+To create a new language file from the template:
+
+```bash
+msginit --no-translator --input=wesnoth.pot --output-file=de.po --locale=de
+```
+
+## The `TRANSLATORS:` comment convention
+
+Developers annotate strings that need translator context with a `TRANSLATORS:` comment in the source code:
+
+```cpp
+// TRANSLATORS: The lake is the small underground one in S06 Temple in the Deep
+return _("Hmm, someone has written underneath "Fire-carrying trespassers will be thrown in the lake."");
+```
+
+These comments are automatically extracted into the `.pot` file and appear in `.po` files as `#.` notes, giving you the context needed to translate ambiguous strings accurately.
+
+The `xgettext` options used to extract strings (from `po/wesnoth/Makevars`) are:
+
+```
+--from-code=UTF-8
+--sort-by-file
+--keyword=sgettext
+--keyword=vgettext
+--keyword=_n:1,2
+--keyword=sngettext:1,2
+--keyword=vngettext:1,2
+--add-comments=TRANSLATORS:
+```
+
+## Using online translation tools
+
+<CardGroup cols={2}>
+  <Card title="Weblate" icon="globe">
+    Weblate provides a web-based interface for translating Wesnoth without needing to work with `.po` files directly. It handles merging and submitting translations via GitHub automatically.
+  </Card>
+  <Card title="Pootle" icon="globe">
+    Pootle is an alternative web-based platform that has been used by Wesnoth in the past for managing community translations online.
+  </Card>
+</CardGroup>
+
+Check the [WesnothTranslationsHowTo](https://wiki.wesnoth.org/WesnothTranslationsHowTo) wiki page for the currently active online tool and registration instructions.
+
+## Testing translations locally
+
+<Steps>
+  <Step title="Build with NLS enabled">
+    Ensure NLS (Native Language Support) is enabled — it is on by default when building the game client:
+
+    ```bash
+    # SCons (default: nls=yes)
+    scons
+
+    # CMake (default: ON when ENABLE_GAME is ON)
+    cmake .. -DENABLE_NLS=ON
+    make
+    ```
+  </Step>
+  <Step title="Compile your .po file to a .mo file">
+    ```bash
+    msgfmt po/wesnoth/de.po -o po/wesnoth/de.mo
+    ```
+  </Step>
+  <Step title="Install the compiled .mo file">
+    The game looks for MO files in the `translations/` subdirectory relative to its data path. After installing the build, MO files are placed automatically. For a quick test from the source directory:
+
+    ```bash
+    mkdir -p translations/de/LC_MESSAGES/
+    cp po/wesnoth/de.mo translations/de/LC_MESSAGES/wesnoth.mo
+    ```
+  </Step>
+  <Step title="Run the game with your locale">
+    ```bash
+    LANGUAGE=de ./wesnoth
+    ```
+  </Step>
+</Steps>
+
+## Submitting translations via GitHub
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [wesnoth/wesnoth](https://github.com/wesnoth/wesnoth) on GitHub.
+  </Step>
+  <Step title="Edit your .po file">
+    Update `po/<domain>/<lang>.po` with your translations. If your language does not yet have a `.po` file, create one with `msginit` as shown above and add your language code to `po/<domain>/LINGUAS`.
+  </Step>
+  <Step title="Open a pull request">
+    Push your changes to your fork and open a pull request against the `master` branch of `wesnoth/wesnoth`. Reference the domain(s) and language in the PR title, for example: `translations: update German (de) for wesnoth domain`.
+  </Step>
+</Steps>
+
+<Tip>
+  If you have questions about translation workflow or need help with a specific string, the `#wesnoth` channel on [Discord](https://discord.gg/battleforwesnoth) or the [Wesnoth forums](https://forums.wesnoth.org/) are the best places to ask.
+</Tip>

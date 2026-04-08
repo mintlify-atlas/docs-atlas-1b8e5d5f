@@ -1,0 +1,139 @@
+---
+title: "Gameplay Basics"
+description: "Core mechanics every player needs to know before their first battle: the hex grid, turns, time of day, gold, experience, fog of war, and victory conditions."
+---
+
+Battle for Wesnoth is a turn-based strategy game played on a hexagonal grid. Understanding the fundamental systems — how turns flow, how gold is earned and spent, how the time of day shifts advantage between armies, and how units grow stronger through experience — is the foundation of every tactical decision you will make.
+
+## The hex grid and coordinate system
+
+Every map in Wesnoth is composed of hexagonal tiles. Each unit occupies exactly one hex, and movement is measured in hexagonal steps from tile to adjacent tile. The right-side panel shows the current hex position as an `(x, y)` coordinate pair.
+
+Because hexagons have six neighbors rather than four, diagonal adjacency is natural and every unit projects a **Zone of Control (ZOC)** over all six surrounding hexes. Any enemy unit that moves into a hex within your ZOC must stop immediately. Level 0 units are an exception — they are too feeble to generate a ZOC, so other units can move freely through their adjacent hexes.
+
+<Note>
+Units with the **Skirmisher** ability ignore enemy ZOC entirely and can pass through hexes adjacent to enemies without stopping.
+</Note>
+
+## Turns and sides
+
+Each player (or AI) controls a *side*. Sides take turns in sequence. On your turn you may move and attack with each of your units. A unit that moves into an enemy ZOC must stop; a unit that attacks expends its remaining attacks for that turn. When you are done, click **End Turn** to pass control to the next side.
+
+The turn counter in the top bar shows the current turn and (when applicable) the maximum number of turns before the scenario ends.
+
+<Tip>
+Pressing `n` or `N` cycles through units that still have movement or attacks remaining, so you never accidentally skip a unit.
+</Tip>
+
+## Time of day
+
+Every scenario progresses through six phases each full day cycle. The current phase is shown by the time-of-day indicator on the right panel and affects how much damage **Lawful**, **Chaotic**, and **Liminal** units deal. **Neutral** units are unaffected regardless of the hour.
+
+| Turn | Phase | Lawful | Chaotic | Liminal |
+|------|-------|--------|---------|---------|
+| 1 | Dawn | — | — | — |
+| 2 | Day (morning) | +25% | −25% | −25% |
+| 3 | Day (afternoon) | +25% | −25% | −25% |
+| 4 | Dusk | — | — | — |
+| 5 | Night (first watch) | −25% | +25% | −25% |
+| 6 | Night (second watch) | −25% | +25% | −25% |
+| Special | Underground | −25% | +25% | −25% |
+
+For example, a Lawful unit with a base damage of 12 deals 15 damage during morning or afternoon, but only 9 during first or second watch. A Chaotic unit with the same base damage does the opposite.
+
+<Warning>
+Some scenarios are set entirely underground. Underground maps are treated as perpetual night, which permanently disadvantages Lawful units and buffs Chaotic ones for the entire scenario.
+</Warning>
+
+Liminal units fight at reduced effectiveness during both day and night. They are strongest at dawn and dusk (the transitional phases) when the time-of-day modifier is zero.
+
+Some units carry the **Illuminates** ability. Adjacent units fight as if it is dusk when it is night, and as if it is day when it is dusk. This is invaluable for buffing Lawful allies or blunting a Chaotic enemy advance.
+
+## Fog of war and shroud
+
+Two separate mechanics limit battlefield visibility:
+
+- **Shroud** permanently hides unexplored hexes. A hex covered by shroud appears as a black tile until one of your units moves within sight range.
+- **Fog of war** reveals hexes as your units move, but hexes re-enter fog at the start of the enemy's turn. Unlike shroud, fog does not permanently clear — you must keep units in the area to maintain vision.
+
+Whether a scenario uses shroud, fog of war, both, or neither is set by the scenario designer. Many campaign scenarios use one or both to create tension around exploration.
+
+## Victory and defeat conditions
+
+At the start of each scenario a pop-up shows the objectives. Read it carefully — conditions vary.
+
+Common victory conditions:
+- Kill all enemy leaders
+- Move your leader to a specific hex
+- Survive for a fixed number of turns
+- Escort a unit to safety
+
+The most common defeat condition is having your own leader killed. Some scenarios add secondary defeat conditions such as losing a specific allied unit.
+
+<Warning>
+Never expose your leader to enemy attacks without backup. Losing your leader usually ends the scenario immediately, regardless of how well the rest of your army is doing.
+</Warning>
+
+## Gold: income, upkeep, and carryover
+
+Gold is the lifeblood of your army. Every side starts each scenario with some initial gold (campaigns also carry over a percentage from the previous scenario) and earns more by controlling villages.
+
+### Income formula
+
+```
+income per turn = 2 + villages − max(0, upkeep − villages)
+```
+
+Where:
+- The base income is **2 gold per turn** (configured in `game_config.cfg` as `base_income=2`)
+- Each village you control adds **1 gold per turn** (`village_income=1`)
+- Upkeep is the sum of levels of all your non-Loyal units
+- If total upkeep exceeds the number of villages you control, you pay the difference each turn and start losing gold
+
+<Note>
+Each village also provides 1 point of upkeep support (`village_support=1`), meaning one village offsets one level of unit upkeep for free.
+</Note>
+
+### Recruiting and recalling
+
+Units are recruited from your leader's keep (or any captured keep). Recruit costs vary by unit type, typically between 10 and 20 gold. Recalling a veteran from a previous scenario always costs **20 gold** regardless of unit level.
+
+You cannot move or attack with a unit on the turn you recruit or recall it.
+
+### Upkeep
+
+Each unit costs upkeep every turn equal to its level, unless it has the **Loyal** trait. Units that voluntarily join your side during a campaign typically have the Loyal trait and never incur upkeep, making them especially valuable over a long campaign.
+
+### Carryover gold
+
+When a scenario ends, a percentage of your remaining gold carries over to the next scenario. The exact percentage depends on the scenario and is listed in the objectives. Completing objectives quickly — for example, killing enemy leaders before the turn limit — often awards a **time bonus** that adds extra carryover gold.
+
+<Tip>
+Managing your army size matters as much as fighting well. Keeping fewer, higher-level units instead of a large number of low-level ones reduces upkeep and lets you carry more gold between scenarios.
+</Tip>
+
+## Experience points and leveling up
+
+Units gain experience (XP) from combat. The amount earned depends on the enemy's level and the outcome:
+
+| Enemy level | Kill bonus (XP) | Fought but survived (XP) |
+|-------------|-----------------|--------------------------|
+| 0 | 4 | 0 |
+| 1 | 8 | 1 |
+| 2 | 16 | 2 |
+| 3 | 24 | 3 |
+| 4 | 32 | 4 |
+| 5 | 40 | 5 |
+| 6 | 48 | 6 |
+
+When a unit accumulates enough XP, it advances to the next level and becomes more powerful — gaining additional HP, possibly new attacks, and sometimes new abilities. The specific XP threshold for leveling up varies by unit type and can be reduced by the **Intelligent** trait (20% less XP required).
+
+Recalled veterans carry their level and XP into subsequent scenarios. A recalled level 2 or 3 unit is far more effective than a freshly recruited level 1.
+
+<Tip>
+Use your high-level units to weaken enemies, then let lower-level units make the killing blow to maximize experience distribution. Healers especially need to steal kills this way to advance.
+</Tip>
+
+<Note>
+After reaching maximum level, units continue to receive XP and can gain small permanent improvements through the After Maximum Level Advancement (AMLA) system. These bonuses are less dramatic than a level advance but accumulate over many battles.
+</Note>

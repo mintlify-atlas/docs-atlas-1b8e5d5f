@@ -1,122 +1,108 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "The Battle for Wesnoth",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#e2c480",
+    "light": "#565453",
+    "dark": "#b4b2aa"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/95dbc4ac-64a7-47c7-b720-a4dd286d7574.png",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/wesnoth/wesnoth"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/wesnoth/wesnoth"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Playing the Game",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Gameplay",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "gameplay/basics",
+              "gameplay/units-and-combat",
+              "gameplay/terrain-and-movement",
+              "gameplay/factions"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Campaigns & Multiplayer",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "campaigns/overview",
+              "multiplayer/playing-online",
+              "multiplayer/hosting-server"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Configuration",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "configuration/preferences",
+              "configuration/hotkeys"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Creating Content",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Modding Overview",
             "pages": [
-              "api-reference/introduction"
+              "modding/introduction",
+              "modding/wml-basics",
+              "modding/lua-scripting"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Map & Scenario Editor",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "editor/using-the-editor",
+              "editor/terrain-and-maps",
+              "editor/scenarios"
+            ]
+          },
+          {
+            "group": "Units & Factions",
+            "pages": [
+              "content/unit-definitions",
+              "content/abilities-and-attacks",
+              "content/creating-factions"
+            ]
+          },
+          {
+            "group": "AI & Advanced Topics",
+            "pages": [
+              "advanced/ai-configuration",
+              "advanced/multiplayer-add-ons",
+              "advanced/publishing-add-ons"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/building-from-source",
+              "contributing/code-guidelines",
+              "contributing/translations"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

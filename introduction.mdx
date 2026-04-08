@@ -1,0 +1,91 @@
+---
+title: "Introduction to Wesnoth"
+description: "An overview of The Battle for Wesnoth — its high-fantasy world, core features, open-source history, and the community behind it."
+---
+
+**The Battle for Wesnoth** is a free and open-source, turn-based tactical strategy game set in a richly detailed high-fantasy world. First released in 2003, it has grown into one of the most polished open-source games available, with millions of downloads and an active global community of players, artists, writers, and developers.
+
+Whether you want to reclaim the throne of Wesnoth, command legions of undead, lead an orcish horde, or forge your own campaigns from scratch, Wesnoth offers deep strategic gameplay and nearly limitless replayability.
+
+<Note>
+Wesnoth is completely free to download and play. All source code is licensed under the **GNU GPL v2+**. Most art and music are also GPL v2+, with new contributions licensed under **Creative Commons BY-SA v4.0**.
+</Note>
+
+## The world and lore
+
+The known world centers on the **Great Continent**, home to the Kingdom of Wesnoth and its neighbors. The kingdom lies between the Great River to the north, the Dulatus Hills to the east and south, the Aethenwood to the southwest, and the Ocean to the west. Beyond the Great River lie the lawless **Northlands** — wild country inhabited by orcs, dwarves, barbarians, and elves.
+
+The world is populated by a diverse cast of races, each adapted to particular terrain:
+
+- **Humans** inhabit the temperate grasslands and dominate the Kingdom of Wesnoth.
+- **Elves** reign supreme in the forests, including the great kingdom of the North-Elves in Lintanir.
+- **Dwarves** and **orcs** are most at home in hills, mountains, and underground caves.
+- **Mermen** and **nagas** dominate the oceans and rivers.
+- **Drakes**, **saurians**, and many other races yet more obscure and wondrous fill the wilder reaches.
+- In accursed lands, **undead**, ghosts, and specters walk, and monsters lurk in ruins and dungeons.
+
+Campaigns take you across this world: battling orcs and undead on the marches of the Kingdom, fighting alongside dragons in lofty peaks, marching with elves through the Aethenwood, or delving into the great dwarf halls of Knalga.
+
+<Tip>
+The built-in campaign **"A Tale of Two Brothers"** is a short, accessible introduction to Wesnoth's lore and mechanics. The grander **"Heir to the Throne"** follows Prince Konrad's quest to reclaim the throne — a classic starting point recommended by the development team.
+</Tip>
+
+## Key features
+
+### Turn-based hex combat
+
+Wesnoth is played on a hexagonal grid. Every decision — where to move, which unit to attack with, how to use terrain — matters. Units have alignment (lawful, neutral, chaotic, or liminal) that affects their combat effectiveness depending on the time of day. Lawful units fight better by day; chaotic units thrive at night.
+
+Combat is deterministic in structure but probabilistic in outcome: each attack has a defined damage value and a hit chance based on the defender's terrain. The game rewards careful positioning, terrain exploitation, and understanding your enemy's weaknesses.
+
+### Campaigns with persistent armies
+
+Campaigns are sequences of 10–20 connected scenarios with a linking storyline. Surviving units carry over between scenarios, accumulating experience and advancing in level. Managing your army's growth — deciding which units to push forward and which to protect — is central to campaign play.
+
+Over two hundred unit types span infantry, cavalry, archers, mages, and more. Each can advance through multiple levels, gaining new abilities and increased stats.
+
+### Multiplayer
+
+Wesnoth supports online multiplayer via the official server, local network games, and hotseat play. Multiplayer games take anywhere from one hour to ten hours depending on map size and player count. The official multiplayer server is coordinated through the Wesnoth forums — you can use your forum account credentials to log in.
+
+You can also host your own server using `wesnothd`, the included multiplayer server binary.
+
+### Modding and community content
+
+The entire game — campaigns, units, maps, and AI behavior — is defined in **Wesnoth Markup Language (WML)**, a human-readable format anyone can edit. A **Lua scripting API** provides access to dynamic event handling, custom AI, and complex game logic.
+
+Community-created content is available through the in-game **Add-ons** server. Players have published hundreds of campaigns, multiplayer eras (defining custom factions), and map packs. The very best user content is incorporated into official releases.
+
+The built-in **Map Editor** lets you design maps with hundreds of terrain types and build full scenarios without leaving the game.
+
+### Beautifully crafted presentation
+
+Wesnoth ships with hundreds of unit sprites and animations, a hand-illustrated map style, and a richly composed musical soundtrack that captures the era and grandeur of the high-fantasy setting. The game is fully localized into dozens of languages.
+
+## Open-source history and community
+
+Development began in 2003 and has been driven by volunteers ever since. The project is hosted on GitHub and accepts contributions of code (C++, Lua, Python), WML content, art, music, and translations.
+
+Community hubs include:
+
+- **Forums**: [forums.wesnoth.org](https://forums.wesnoth.org/) — the primary hub for discussion, campaigns, and development
+- **Discord**: [discord.gg/battleforwesnoth](https://discord.gg/battleforwesnoth)
+- **IRC**: `#wesnoth` on `irc.libera.chat`
+- **Mastodon**: [@wesnoth@fosstodon.org](https://fosstodon.org/@wesnoth)
+- **Wiki**: [wiki.wesnoth.org](https://wiki.wesnoth.org/) — comprehensive reference for players and modders
+
+Financial support is accepted through [Software in the Public Interest](https://www.spi-inc.org/projects/wesnoth/) and [Liberapay](https://liberapay.com/Wesnoth). Donations fund server costs and art commissions.
+
+## Where to go next
+
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Wesnoth on Windows, macOS, Linux, Android, or iOS — or build from source.
+  </Card>
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Launch the game, run the tutorial, and take your first turn on the hex grid.
+  </Card>
+  <Card title="Gameplay guide" icon="chess-knight" href="/gameplay/basics">
+    Dive into combat mechanics, terrain, unit traits, time of day, and healing.
+  </Card>
+</CardGroup>

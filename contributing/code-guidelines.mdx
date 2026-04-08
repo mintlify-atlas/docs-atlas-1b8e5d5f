@@ -1,0 +1,222 @@
+---
+title: "Code Guidelines"
+description: "C++, WML, and Lua coding standards for contributing to The Battle for Wesnoth."
+---
+
+Wesnoth welcomes contributions of code, art, and music from volunteers worldwide. This page covers the standards that all code contributions must follow.
+
+<Info>
+  The best place to get in touch with the development team before contributing is the [official Discord server](https://discord.gg/battleforwesnoth) or the [Wesnoth forums](https://forums.wesnoth.org/).
+</Info>
+
+## Language standard
+
+Wesnoth's engine conforms to the **C++17** standard, requiring **GCC 11** or later (or a Clang version with equivalent support). The standard library is preferred over third-party libraries when both options are available. Where a third-party library is needed, it is preferred over adding a new custom in-engine API.
+
+## C++ formatting conventions
+
+All C++, WML, and Lua files are encoded in **UTF-8** (required for Gettext-style translations with non-ASCII punctuation in translatable strings).
+
+The repository includes a `clang-format` configuration file. C++ formatting is currently handled through code review rather than enforced by CI, but contributors should follow the conventions below. For files that already deviate from the standard, use your judgment — making a local commit before running `clang-format` is recommended in case more code than expected is reformatted.
+
+The annotated example below shows all core conventions:
+
+```cpp
+// Use pragma once instead of an include guard. Those are clumsy.
+#pragma once
+
+// Includes for files from the src/... directories should use double-quotes.
+// Includes should also be sorted alphabetically.
+#include "gettext.hpp"
+#include "help/help.hpp"
+
+// Use angle brackets for system and external includes.
+// Includes should also be sorted alphabetically.
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <string>
+#include <vector>
+
+// Classes should have scope specifiers (public, protected, private), but structs can omit them.
+struct my_struct
+{
+	// Public members do not need a trailing underscore.
+	// Inline initialization is acceptable over a constructor.
+	bool member = false;
+};
+
+// Class names are lower-case with underscores between words.
+// Put braces on new lines after class and struct declarations.
+class my_class
+{
+public:
+	// Use using directives over typedefs. They're easier to read.
+	using alias_t = std::vector<my_struct>;
+
+	// Use leading commas in the ctor list
+	// Use the T& foo or T* foo reference and pointer styles, not T &foo or T *foo.
+	// Use the "explicit" keyword for single-argument constructors.
+	explicit my_class(alias_t& ref)
+		: the_array_of_doom_()
+		, vec_ptr_(nullptr) // Use nullptr instead of NULL or 0
+	{
+		// Use C++ casts (static_cast and dynamic_cast) instead of C-style casts.
+		// Do try and avoid reinterpret_cast and const_cast if at all possible.
+		const float cast_test = static_cast<float>(how_far_to_destination_);
+
+		// Don't put a space after conditional keywords, and keep their opening brackets on the same line.
+		if(!ref.empty()) {
+			vec_ptr_ = &ref;
+
+			// Use lambdas for short functions like this.
+			// We also encourage the use of auto in lambdas and other places where
+			// type names are long and can be inferred.
+			std::sort(ref.begin(), ref.end(), [](const auto& a, const auto& b) { return a.member && !b.member; });
+		}
+	}
+
+	/**
+	 * Keep class method brackets on their own line, and always utilize const for methods and
+	 * variables when possible.
+	 *
+	 * For documenting functions, we loosely follow Doxygen conventions. You don't need to document
+	 * every single function, but important ones should optimally have at least a one-line comment
+	 * explaining what it does.
+	 *
+	 * This returns a translatable string, using gettext's _ function.
+	 *
+	 * @param speaker_id        The person speaking
+	 */
+	t_string exclaim(const std::string& speaker_id) const
+	{
+		if(how_far_to_destination_ < 100) {
+			if(speaker_id == "signboard") {
+				return _("Oldwood — enter at own risk");
+			} else {
+				// TRANSLATORS: The lake is the small underground one in S06 Temple in the Deep
+				return _("Hmm, someone has written underneath "Fire-carrying trespassers will be thrown in the lake."");
+			}
+		} else {
+			return _("Clearwater — just keep following the river");
+		}
+	}
+
+private:
+	// End private class members with an underscore. Additionally, use C++ standard
+	// like std::array as opposed to C equivalents (such as int[])
+	std::array<int, 8> the_array_of_doom_;
+
+	alias_t* vec_ptr_;
+
+	// Use static or constexpr for constants. Don't use macros.
+	static const int how_far_to_destination_ = 1000;
+};
+```
+
+## Convention summary
+
+<AccordionGroup>
+  <Accordion title="Naming">
+    - Class and struct names: `lower_case_with_underscores`
+    - Private member variables: `trailing_underscore_`
+    - Public struct members: no trailing underscore required
+    - Type aliases: prefer `using alias_t = ...` over `typedef`
+  </Accordion>
+  <Accordion title="Headers">
+    - Use `#pragma once` — not `#ifndef` include guards
+    - Project headers (`src/...`): double-quoted, sorted alphabetically
+    - System and external headers: angle-bracketed, sorted alphabetically
+  </Accordion>
+  <Accordion title="Pointers and references">
+    - Write `T& foo` and `T* foo`, not `T &foo` or `T *foo`
+    - Use `nullptr` — never `NULL` or `0`
+  </Accordion>
+  <Accordion title="Casts">
+    - Use C++ casts: `static_cast`, `dynamic_cast`
+    - Avoid `reinterpret_cast` and `const_cast` when possible
+    - Never use C-style casts: `(float)value`
+  </Accordion>
+  <Accordion title="Const correctness">
+    Always use `const` for methods and variables when possible.
+  </Accordion>
+  <Accordion title="Lambdas and auto">
+    Prefer lambdas for short inline functions. Use `auto` in lambdas and wherever the type is long and can be inferred.
+  </Accordion>
+  <Accordion title="Constructors">
+    - Use the `explicit` keyword for single-argument constructors
+    - Use leading commas in constructor initializer lists
+  </Accordion>
+  <Accordion title="Constants">
+    Use `static` or `constexpr` for constants. Do not use preprocessor macros for constants.
+  </Accordion>
+</AccordionGroup>
+
+## WML formatting
+
+WML files **must** be formatted with `wmlindent`. This is enforced by CI — pull requests that include unformatted WML will fail the automated checks.
+
+```bash
+# Format a specific WML file
+python3 utils/wmlindent path/to/file.cfg
+
+# Format all WML files (run from the repository root)
+python3 utils/wmlindent
+```
+
+<Note>
+  The `data/gui` and `data/schema` directories, along with some unit tests, are current exceptions to the `wmlindent` requirement.
+</Note>
+
+No new code may use deprecated WML or Lua API features.
+
+## Lua formatting
+
+Lua files follow the same UTF-8 encoding requirement as C++ and WML. Consult the [Wesnoth Lua API documentation](https://wiki.wesnoth.org/LuaAPI) for API conventions.
+
+## Translatable strings
+
+When writing C++ code that contains translatable strings, use the `TRANSLATORS:` comment convention immediately before the `msgid` to provide context to translators:
+
+```cpp
+// TRANSLATORS: The lake is the small underground one in S06 Temple in the Deep
+return _("Hmm, someone has written underneath "Fire-carrying trespassers will be thrown in the lake."");
+```
+
+See [Using Gettext strings](https://wiki.wesnoth.org/GettextForWesnothDevelopers) and the [Typography Style Guide](https://wiki.wesnoth.org/Typography_Style_Guide) for full details.
+
+## Machine-generated code policy
+
+<Warning>
+  If you open a pull request containing machine-generated or AI-assisted code, you are expected to be able to explain what the code does and why it is implemented that way. Reviewers may immediately close pull requests where the author cannot explain the implementation — reviewer time is limited and it is not their responsibility to interpret AI output.
+
+  - Always carefully test generated code before opening a pull request.
+  - Any PR that is primarily or entirely machine-generated **must state this in the commit message**.
+  - Do not submit "vibe coded" pull requests.
+</Warning>
+
+## Pull request process
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [wesnoth/wesnoth](https://github.com/wesnoth/wesnoth) on GitHub.
+  </Step>
+  <Step title="Create a branch">
+    Make your changes on a dedicated branch in your fork.
+  </Step>
+  <Step title="Add tests">
+    Whenever possible, include unit tests that demonstrate the fix or feature works as intended:
+
+    - **WML and Lua tests**: run with the `run_wml_tests` Python script. Tests live in `data/test/test/`.
+    - **C++ unit tests**: run via the `boost_unit_tests` executable. Tests live in `src/tests/`.
+  </Step>
+  <Step title="Open a pull request">
+    Click "Pull request" on GitHub. Ensure your PR follows all the guidelines above and does not use deprecated WML or Lua API features.
+  </Step>
+</Steps>
+
+<Tip>
+  Use an editor with at least syntax highlighting (such as VS Code or Notepad++) regardless of what you're changing. Editing files through the GitHub web interface or with plain Notepad is possible but not recommended.
+</Tip>
+
+For the full coding standards reference, see the [Coding Standards](https://wiki.wesnoth.org/CodingStandards) wiki page.

@@ -1,0 +1,144 @@
+---
+title: "Terrain and Movement"
+description: "How movement points work, what terrain types exist, how terrain defense bonuses differ by unit race, and how healing in villages works."
+---
+
+Terrain is one of the most important tactical levers in Wesnoth. It controls how far your units can move each turn, how hard they are to hit, and where they can recover HP. Different races move and fight more effectively in their native terrain, so map control and positioning matter as much as raw combat power.
+
+## Movement points
+
+Every unit has a fixed number of movement points (moves) per turn. Entering a hex costs a number of those points determined by the unit's **movement type** and the **terrain type** of the destination hex. If a unit does not have enough points left to enter a hex, it cannot move there this turn.
+
+<Note>
+A unit always has at least 1 movement point at the start of its turn, even if its total moves stat is 1. A unit can always move to an adjacent hex if it has not yet moved that turn — the "pass" rule prevents units from being completely immobilized by terrain costs exceeding their total movement.
+</Note>
+
+If a unit is **slowed** (by an attack with the Slow special), all terrain movement costs are doubled until the unit ends a turn.
+
+### The Skirmisher ability
+
+Units with Skirmisher ignore Zone of Control entirely, allowing them to pass through hexes adjacent to enemies without stopping. This gives them exceptional battlefield mobility that raw movement points alone cannot convey.
+
+## Terrain types and their game behavior
+
+The following table lists the primary terrain categories found in Wesnoth maps, drawn from `data/core/terrain.cfg`. Terrain codes are shown for reference; they appear in map files and scenario configuration.
+
+| Terrain category | Typical terrain IDs | General movement cost | General defense | Notes |
+|------------------|--------------------|-----------------------|-----------------|-------|
+| **Grassland / Flat** | `Gg`, `Gs`, `Gd`, `Gt` | 1 | ~40% | Standard terrain. Most units move freely across grass. |
+| **Road / Dirt** | `Rr`, `Re`, `Rb`, `Gt` | 1 | ~40% | Behaves as flat terrain for movement and defense. |
+| **Forest** | `Ft`, `Fp`, `Fms`, `Fds` | 2 (most) | 50–70% | Elves fight exceptionally well here; most ground units have reduced mobility. |
+| **Hills** | `Hh`, `Hhd`, `Ht` | 2 | 50% | Moderate elevation. Dwarves and orcs move well here. |
+| **Mountains** | `Mm`, `Md`, `Mt` | 3 (most) | 60% | Very slow for infantry. Dwarves and trolls move here at cost 1. |
+| **Sand / Desert** | `Dd`, `Ds`, `Dt` | 2 | 30–40% | Most units receive poor defense. Reptilian units (saurians, nagas, dunefolk) are well-adapted. |
+| **Shallow Water** | `Ww`, `Wwt`, `Wst` | 3 (most) | 40% | Merfolk and nagas move freely; land units are severely slowed. |
+| **Deep Water** | `Wo`, `Wdt` | Impassable (most) | — | Only flying units and swimmers can cross. |
+| **Swamp** | `Ss`, `Sm`, `St` | 3 (most) | 40% | Slows most units. Nagas and merfolk can navigate freely. |
+| **Cave** | `Uu`, `Ut` | 2 | 40–60% | Dwarves and trolls excel here. Cave scenarios are always treated as permanent night. |
+| **Castle** | `Ch`, `Ct` | 1 | 60% | Provides strong defense. Units can only be recruited from a keep on a castle. |
+| **Village** | `Vt` variants | 1 | 65% | Heals 8 HP per turn, provides income, gives excellent defense. |
+| **Frozen / Snow** | `Aa`, `Ai`, `At` | 2–3 | 30–40% | Generally poor for most units. |
+| **Fungus / Mushroom Grove** | `Tb`, `Tt` | 2 | 50% | Underground terrain; similar to forest but in cave environments. |
+| **Coastal Reef** | `Wwr`, `Wrt` | 2 | 40% | Transition between land and water. Merfolk have good mobility here. |
+| **Ford** | `Wwf` | 1 or water cost | Flexible | Treated as grassland or shallow water, whichever benefits the unit more. |
+| **Oasis** | `^Do` | 1 | No bonus | Heals 8 HP per turn like a village, but provides no income and no defense bonus. |
+| **Impassable** | `Xt`, `Xu`, `Xm` | Impassable | — | No unit can enter these hexes. Stone walls, chasms, lava. Flying units can cross some unwalkable (Qt) terrain, but not truly impassable (Xt) terrain. |
+
+### Flying units
+
+Flying units (drakes, bats, gryphons, ghosts) have movement cost 1 on all passable terrain and ignore terrain-based movement restrictions. They cannot enter truly impassable hexes (cave walls, stone walls) but can fly over terrain that is merely unwalkable (lava, chasms) at cost 1. Drakes pay 2 for deep water and 3 for cave terrain due to their size.
+
+Flying units typically have a fixed defense value regardless of terrain (often 30–40%). They cannot benefit from the high defense of forests or castles, which is a notable tradeoff.
+
+## Terrain defense bonuses by unit type
+
+Defense values are expressed as the percentage chance that an attack misses. Higher is better for the defender. A unit in 60% defense terrain has only a 40% chance of being hit per incoming strike.
+
+The following table shows representative defense values for common movement types, sourced from `data/core/macros/movetypes.cfg`:
+
+### Mountain units (Dwarves, Trolls)
+
+| Terrain | Movement cost | Defense |
+|---------|--------------|---------|
+| Flat / Grassland | 1 | 30% |
+| Sand | 1 | 30% |
+| Forest | 1 | 30% |
+| Hills | 1 | 60% |
+| Mountains | 1 | 70% |
+| Village | 1 | 50% |
+| Castle | 1 | 60% |
+| Cave | 1 | 50% |
+| Shallow water | 3 | 20% |
+| Frozen | 2 | 30% |
+
+<Note>
+Dwarves pay only 1 movement point to enter mountains, compared to 3 for most infantry. They are the premier mountain fighters and receive their best defense (70%) in mountains.
+</Note>
+
+### Flying drakes (`DRAKEFLY_MOVE`)
+
+| Terrain | Movement cost |
+|---------|--------------|
+| All passable land | 1 |
+| Shallow water | 1 |
+| Deep water | 2 |
+| Cave | 3 |
+| Frozen | 2 |
+| Unwalkable | 1 |
+
+Drakes maintain a consistent defense value regardless of terrain (typically 30%), relying on their resistances and HP rather than terrain cover.
+
+### Woodland units (Elves)
+
+Elves have the **woodland** movement type. They pay 1 movement point to enter forest and receive 60–70% defense there — among the highest available for any non-specialized unit. The `LESS_NIMBLE_ELF` macro (applied to Elvish Fighters and similar front-line elves) slightly reduces forest defense to 40% to balance combat units against more mobile scouts.
+
+## How terrain interacts with specific races
+
+| Race | Preferred terrain | Notable advantage |
+|------|-----------------|-------------------|
+| **Elves** | Forest | 60–70% defense in forest; 1 MP cost to enter |
+| **Dwarves** | Mountains, Caves | 70% defense in mountains; 1 MP cost everywhere in mountains/caves |
+| **Trolls** | Mountains, Caves | Similar to dwarves; also benefit from Regenerates |
+| **Orcs** | Hills, Mountains | Moderate movement; more comfortable in rough terrain than humans |
+| **Merfolk** | Shallow water, Reef | 1–2 MP movement in water; excellent defense in water |
+| **Nagas** | Shallow water, Sand | 7 base movement; move equally well on land and water |
+| **Saurians** | Sand, Cave, Fungus | Small size means high defense in many terrain types |
+| **Drakes** | Everywhere (flying) | 1 MP on all land terrain; pay extra only for water and caves |
+| **Woses** | Forest | 1 MP in forest; Ambush makes them invisible in woods |
+| **Dunefolk** | Desert, Sand | 1 MP in sand/desert; high defense in desert terrain |
+| **Undead** | Cave, Night scenarios | Chaotic alignment means they prefer night; skeletons can submerge |
+
+## Villages: healing and income
+
+Villages are among the most strategically important hexes on any map. They serve three purposes:
+
+1. **Healing**: A unit occupying a village heals 8 HP at the start of each turn. This stacks with rest healing for a maximum of 10 HP per turn.
+2. **Income**: Each village you control generates 1 extra gold per turn.
+3. **Upkeep support**: Each village offsets 1 level of unit upkeep, reducing the effective burden of your army.
+
+Capturing a village (moving a unit onto a neutral or enemy-controlled village) ends that unit's movement for the turn.
+
+<Tip>
+Send fast units or scouts to claim villages early in each scenario. The income advantage compounds over a long scenario, and having contested villages as healing stations deep in the map greatly extends your army's staying power.
+</Tip>
+
+<Warning>
+Units with the **Feral** trait (bats, falcons) only receive 50% defense in villages, not the standard 65%. This makes them poor choices for using villages as defensive strongholds.
+</Warning>
+
+### Oases
+
+In desert scenarios, oases (`^Do`) function like villages for healing — they restore 8 HP per turn — but they provide neither income nor defensive bonuses. They are healing stations, not income sources.
+
+## Impassable terrain
+
+Certain terrain types cannot be entered by any unit (except in specific cases):
+
+- **Stone walls** (`Xos`, `Xoc`): Solid barriers. No unit can enter.
+- **Cave walls** (`Xu`, `Xue`): Underground rock. No unit can enter.
+- **Chasm / Abyss** (`Qxu`, `Qxua`): Bottomless gaps. No unit can cross.
+- **Lava** (`Qlf`): Treated as unwalkable. Only flying units at sufficient height can pass over.
+- **Impassable mountains** (`Mm^Xm`): Mountain peaks too extreme for any unit.
+- **Void** (`Xv`): Off-map emptiness. No unit can enter.
+
+Flying units can cross **unwalkable** terrain (Qt alias, cost 1) but not **impassable** terrain (Xt alias). The distinction matters: some terrain types are deliberately marked unwalkable to block ground units while still being crossable by fliers.

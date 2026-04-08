@@ -1,0 +1,622 @@
+---
+title: "Building Scenarios"
+description: "How to build Wesnoth scenarios in WML: sides, objectives, unit placement, events, dialogue, cutscenes, and multi-scenario campaigns."
+---
+
+A **map** is a terrain grid. A **scenario** is a map plus WML (Wesnoth Markup Language) that defines sides, win/loss conditions, pre-placed units, events, and dialogue. Almost everything that makes a Wesnoth scenario feel like a game — rather than just a grid of hexes — lives in the scenario's WML.
+
+---
+
+## Map vs scenario
+
+| | Map (`.map`) | Scenario (`.cfg`) |
+|---|---|---|
+| Contains | Terrain grid + starting positions | Map data + sides + events + story |
+| Sufficient to play as multiplayer | Yes, when referenced by `[multiplayer]` | Yes, self-contained |
+| Required for campaigns | No — campaigns reference a separate `.map` | Yes — campaign structure is built in `.cfg` files |
+| Editable in the editor | Fully | Terrain and unit placement only; events need WML |
+
+---
+
+## Scenario WML structure
+
+A scenario lives inside a `[scenario]` tag (or `[multiplayer]` for network play). The minimum structure for a playable scenario:
+
+<CodeGroup>
+
+```wml minimal-scenario.cfg
+[scenario]
+    id=my_scenario
+    name= _ "My First Scenario"
+    map_file=my_map.map
+    turns=20
+
+    [side]
+        side=1
+        controller=human
+        type=Konrad
+        name= _ "Konrad"
+        x,y=5,3
+        gold=100
+        canrecruit=yes
+    [/side]
+
+    [side]
+        side=2
+        controller=ai
+        type=Lich
+        name= _ "The Enemy"
+        x,y=20,12
+        gold=150
+        canrecruit=yes
+    [/side]
+
+    [objectives]
+        [objective]
+            description= _ "Defeat the enemy leader"
+            condition=win
+        [/objective]
+        [objective]
+            description= _ "Death of Konrad"
+            condition=lose
+        [/objective]
+    [/objectives]
+[/scenario]
+```
+
+```wml embedded-map.cfg
+[scenario]
+    id=my_scenario_embedded
+    name= _ "Embedded Map Scenario"
+    turns=15
+
+    # Map data can be embedded directly instead of referencing a file.
+    map_data="
+Gg, Gg, Gg, Kh, Ch, Ch, Ch, Ch, Kh, Gg, Gg, Gg, Ko, Co, Co, Co, Co, Ko, Gg, Gg
+Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg, Gg
+Gg, Gg, ^Vh, Gg, Gg, Gg, Gg, ^Vh, Gg, Gg, Gg, Gg, ^Vo, Gg, Gg, Gg, ^Vo, Gg, Gg, Gg
+"
+    [side]
+        side=1
+        controller=human
+        canrecruit=yes
+        gold=100
+    [/side]
+
+    [side]
+        side=2
+        controller=ai
+        canrecruit=yes
+        gold=100
+    [/side]
+[/scenario]
+```
+
+</CodeGroup>
+
+---
+
+## Setting up sides
+
+Each side in a scenario is defined with a `[side]` tag. Key attributes:
+
+| Attribute | Type | Description |
+|---|---|---|
+| `side` | integer | The side number (1 is always the first human player) |
+| `controller` | string | `human`, `ai`, or `null` |
+| `type` | string | The unit type ID of the leader |
+| `name` | translatable string | The leader's name |
+| `x`, `y` | integers | Starting hex (overrides the `[startpos]` in the map file if provided) |
+| `gold` | integer | Starting gold |
+| `income` | integer | Extra income per turn added on top of village income |
+| `canrecruit` | boolean | Whether the leader can recruit from adjacent keep hexes |
+| `team_name` | string | Internal team identifier for allied sides |
+| `fog` | boolean | Whether the side has fog of war |
+| `shroud` | boolean | Whether the side has shroud |
+
+<CodeGroup>
+
+```wml two-sides.cfg
+[side]
+    side=1
+    controller=human
+    type=Lieutenant
+    name= _ "Commander Aldric"
+    gold=150
+    income=2
+    canrecruit=yes
+    team_name=alliance
+    fog=yes
+[/side]
+
+[side]
+    side=2
+    controller=ai
+    type=Orcish Warlord
+    name= _ "Warlord Grognakh"
+    gold=200
+    canrecruit=yes
+    team_name=horde
+
+    [ai]
+        aggression=0.9
+        villages_per_scout=5
+    [/ai]
+[/side]
+```
+
+```wml allied-sides.cfg
+# Two human players on the same team vs two AI sides.
+[side]
+    side=1
+    controller=human
+    team_name=players
+    canrecruit=yes
+    gold=100
+[/side]
+
+[side]
+    side=2
+    controller=human
+    team_name=players
+    canrecruit=yes
+    gold=100
+[/side]
+
+[side]
+    side=3
+    controller=ai
+    team_name=enemy
+    canrecruit=yes
+    gold=200
+[/side]
+
+[side]
+    side=4
+    controller=ai
+    team_name=enemy
+    canrecruit=yes
+    gold=200
+[/side]
+```
+
+</CodeGroup>
+
+---
+
+## Win and loss conditions
+
+Objectives are displayed to the player in the objectives panel and determine when the scenario ends.
+
+<CodeGroup>
+
+```wml standard-objectives.cfg
+[objectives]
+    [objective]
+        description= _ "Defeat all enemy leaders"
+        condition=win
+    [/objective]
+    [objective]
+        description= _ "Death of your leader"
+        condition=lose
+    [/objective]
+    [objective]
+        description= _ "Turns run out"
+        condition=lose
+    [/objective]
+[/objectives]
+```
+
+```wml custom-objectives.cfg
+# Objectives shown at scenario start via [event name=start].
+[event]
+    name=start
+    [objectives]
+        side=1
+        [objective]
+            description= _ "Reach the signpost at (15,8)"
+            condition=win
+        [/objective]
+        [objective]
+            description= _ "Death of the scout"
+            condition=lose
+        [/objective]
+        [note]
+            description= _ "You have {SCENARIO_TURN_LIMIT} turns."
+        [/note]
+    [/objectives]
+[/event]
+
+# Trigger the win condition when the unit reaches the hex.
+[event]
+    name=moveto
+    [filter]
+        x=15
+        y=8
+        side=1
+    [/filter]
+    [endlevel]
+        result=victory
+        bonus=yes
+        carryover_percentage=40
+    [/endlevel]
+[/event]
+```
+
+</CodeGroup>
+
+The `victory_when_enemies_defeated` key on the `[scenario]` tag (default `yes`) controls whether the scenario auto-ends when no enemy leaders remain. Set it to `no` when you need a custom win trigger.
+
+---
+
+## Placing units via WML
+
+Units can be placed directly in the scenario's `[side]` block or in a `[event name=prestart]` block.
+
+<CodeGroup>
+
+```wml units-in-side.cfg
+[side]
+    side=2
+    controller=ai
+    canrecruit=yes
+    gold=0
+
+    # Pre-placed leader
+    [unit]
+        type=Dark Sorcerer
+        name= _ "Malachar"
+        x=20
+        y=10
+        canrecruit=yes
+    [/unit]
+
+    # Pre-placed guards
+    [unit]
+        type=Skeleton
+        x=19
+        y=9
+    [/unit]
+    [unit]
+        type=Skeleton
+        x=21
+        y=9
+    [/unit]
+    [unit]
+        type=Skeleton
+        x=20
+        y=11
+    [/unit]
+[/side]
+```
+
+```wml units-in-event.cfg
+# Place units at scenario start before the first frame renders.
+[event]
+    name=prestart
+
+    [unit]
+        side=1
+        type=Elvish Shyde
+        name= _ "Silindra"
+        x=8
+        y=5
+        moves=0  # unit has already moved this turn
+        hitpoints=40
+        experience=30
+    [/unit]
+
+    # Place a unique boss with a custom trait
+    [unit]
+        side=2
+        type=Lich
+        name= _ "The Undying"
+        x=25
+        y=14
+        canrecruit=yes
+        [modifications]
+            [trait]
+                id=undead
+            [/trait]
+        [/modifications]
+    [/unit]
+[/event]
+```
+
+</CodeGroup>
+
+<Note>
+  Units placed in `[event name=prestart]` are not visible during the story screen. Units placed in `[event name=start]` appear after the story finishes but may briefly flash into view. Use `prestart` for enemies and plot-essential units, and `start` for narrative-driven appearances.
+</Note>
+
+---
+
+## The event system
+
+Events fire when specific game conditions are met. The engine checks for matching events after each player action, end of turn, and combat.
+
+```wml
+[event]
+    name=<event_name>
+    # optional filter to narrow when this fires
+    [filter]
+        ...
+    [/filter]
+    # actions to execute
+    [message]
+        ...
+    [/message]
+    [unit]
+        ...
+    [/unit]
+[/event]
+```
+
+Common event names:
+
+| Event name | Fires when |
+|---|---|
+| `prestart` | Before the first frame renders; story is not yet shown |
+| `start` | After the story screen; before the player's first turn |
+| `side N turn` | At the start of side N's turn (N is a number) |
+| `moveto` | A unit moves to a hex; use `[filter]` to match location or unit |
+| `attack` | Combat begins |
+| `die` | A unit is killed; use `[filter]` to match specific units |
+| `capture` | A village is captured |
+| `turn N` | At the start of turn N |
+| `victory` | When the scenario ends with a victory result |
+| `defeat` | When the scenario ends with a defeat result |
+
+<CodeGroup>
+
+```wml moveto-event.cfg
+# Trigger dialogue when the player's unit enters hex (10,6)
+[event]
+    name=moveto
+    [filter]
+        side=1
+        x=10
+        y=6
+    [/filter]
+
+    [message]
+        speaker=narrator
+        message= _ "You have entered the haunted forest. Strange lights flicker between the trees..."
+    [/message]
+
+    [unit]
+        side=2
+        type=Ghost
+        x=11
+        y=5
+        animate=yes
+    [/unit]
+[/event]
+```
+
+```wml die-event.cfg
+# When the enemy leader is killed, spawn reinforcements.
+[event]
+    name=die
+    [filter]
+        side=2
+        canrecruit=yes
+    [/filter]
+
+    [message]
+        speaker=narrator
+        message= _ "With their warlord slain, the horde calls for reinforcements from the north!"
+    [/message]
+
+    [unit]
+        side=2
+        type=Orcish Warlord
+        name= _ "Gruk the Vengeful"
+        x=3
+        y=2
+        canrecruit=yes
+        gold=200
+    [/unit]
+[/event]
+```
+
+</CodeGroup>
+
+---
+
+## Cutscenes and dialogue
+
+Use `[story]` for pre-scenario narrative shown before the map loads, and `[message]` inside events for in-game dialogue.
+
+<CodeGroup>
+
+```wml story-block.cfg
+[scenario]
+    id=my_story_scenario
+    map_file=my_map.map
+
+    [story]
+        [part]
+            music=main_menu.ogg
+            story= _ "Three years had passed since the fall of the northern fortress. The survivors scattered to the winds, and hope seemed all but lost."
+            background=story/my_background.webp
+        [/part]
+        [part]
+            story= _ "Then came a rumor from the eastern highlands: a new champion had risen."
+            background=story/my_background2.webp
+        [/part]
+    [/story]
+[/scenario]
+```
+
+```wml dialogue-message.cfg
+# In-game dialogue using unit speakers
+[event]
+    name=start
+
+    [message]
+        speaker=unit  # the first unit of the current side
+        message= _ "These ruins seem abandoned. But I sense something is not right here."
+    [/message]
+
+    [message]
+        side=2
+        canrecruit=yes  # the enemy leader speaks
+        message= _ "Ha! You walked right into my trap, fool!"
+    [/message]
+
+    [message]
+        speaker=narrator
+        message= _ "An ambush! Enemy forces pour out from the ruins on all sides."
+    [/message]
+[/event]
+```
+
+```wml message-with-portrait.cfg
+# Named speaker with a custom portrait
+[event]
+    name=start
+
+    [message]
+        speaker=Delfador   # matches a unit with id=Delfador on the map
+        message= _ "Konrad, the enemy has broken through the eastern gate. We must fall back to the river!"
+    [/message]
+
+    [message]
+        id=Konrad
+        message= _ "Understood. Sound the retreat."
+    [/message]
+[/event]
+```
+
+</CodeGroup>
+
+---
+
+## Multi-scenario campaigns
+
+A campaign is a sequence of scenarios linked by `next_scenario`. Gold, units, and experience can carry over between scenarios.
+
+<CodeGroup>
+
+```wml campaign-scenario.cfg
+[scenario]
+    id=s01_the_beginning
+    name= _ "The Beginning"
+    map_file=s01.map
+    turns=18
+    next_scenario=s02_the_crossing   # the scenario that follows on victory
+
+    # Carryover: 40% of unspent gold carries to the next scenario.
+    # Units stored in [store_unit] or the recall list also carry over.
+    [endlevel]
+        result=victory
+        bonus=yes
+        carryover_percentage=40
+        carryover_report=yes
+        save=yes
+    [/endlevel]
+
+    [side]
+        side=1
+        controller=human
+        canrecruit=yes
+        gold=100
+        carryover_add=yes    # add carryover gold on top of base gold next scenario
+    [/side]
+[/scenario]
+```
+
+```wml recall-carryover.cfg
+# In the second scenario, the player's recall list is populated from the previous one.
+[scenario]
+    id=s02_the_crossing
+    name= _ "The Crossing"
+    map_file=s02.map
+    turns=14
+
+    [side]
+        side=1
+        controller=human
+        canrecruit=yes
+        # Recalled units from the previous scenario appear in the recall list.
+        # The player can recruit them for their recall cost at the start of the turn.
+    [/side]
+[/scenario]
+```
+
+```wml storing-units.cfg
+# Store specific named units to guarantee they carry over,
+# even if they were not on the map at scenario end.
+[event]
+    name=victory
+
+    [store_unit]
+        [filter]
+            id=Konrad
+        [/filter]
+        variable=stored_konrad
+        kill=no
+    [/store_unit]
+[/event]
+
+# In the next scenario, retrieve the stored unit.
+[event]
+    name=prestart
+
+    [unstore_unit]
+        variable=stored_konrad
+        find_vacant=yes
+        x=5
+        y=3
+    [/unstore_unit]
+[/event]
+```
+
+</CodeGroup>
+
+<Note>
+  The recall list carries surviving units forward automatically when a scenario ends with `result=victory`. Units that were killed during the scenario are lost permanently unless you use `[store_unit]` before they die and `[unstore_unit]` in a later scenario.
+</Note>
+
+---
+
+## Testing your scenario
+
+<Steps>
+  <Step title="Save your scenario file">
+    Save as a `.cfg` file inside an add-on directory under `~/.local/share/wesnoth/2.x/data/add-ons/my_addon/scenarios/`. Or use the editor's **File → Save Scenario** to write the file directly.
+  </Step>
+  <Step title="Load the add-on">
+    Launch Wesnoth. If your add-on is structured correctly with a `_main.cfg` file, it will appear in **Add-ons → Campaign** (or **Multiplayer** for `[multiplayer]` scenarios).
+
+    Alternatively, load the scenario directly for quick testing:
+
+    ```bash
+    wesnoth --load path/to/scenario.cfg
+    ```
+  </Step>
+  <Step title="Use debug mode for rapid iteration">
+    Launch with `--debug` to enable console commands in-game:
+    - `:droid` — toggle AI control of a side
+    - `:gold N` — give the current side N gold
+    - `:turn N` — jump to turn N
+    - `:lua` — run arbitrary Lua expressions
+
+    These commands let you skip to specific events, test late-game states, and verify event triggers without replaying the full scenario.
+  </Step>
+  <Step title="Check WML syntax">
+    Use the `wmllint` and `wmlscope` tools bundled with Wesnoth to validate your WML before distributing it:
+
+    ```bash
+    python3 data/tools/wmllint path/to/my_addon/
+    python3 data/tools/wmlscope path/to/my_addon/
+    ```
+
+    `wmllint` checks for common WML errors and deprecated constructs. `wmlscope` reports undefined macros and unused definitions.
+  </Step>
+</Steps>
+
+<Warning>
+  Always test your scenario with both AI and human control on each side. AI behavior can differ significantly from human play, and a scenario balanced for humans may be trivially easy or impossible for the AI. Use the `[ai]` tag inside `[side]` to tune AI aggression, caution, and scouting behavior.
+</Warning>

@@ -1,0 +1,203 @@
+---
+title: "Units and Combat"
+description: "How units are defined by stats, traits, alignment, and weapon specials — and how combat resolution works from hit chance through damage calculation."
+---
+
+Wesnoth's combat system is built on a handful of interlocking stats and rules. Understanding each one turns engagements from coin flips into decisions you can consistently win.
+
+## Unit stats
+
+Every unit has the following core statistics:
+
+| Stat | Description |
+|------|-------------|
+| **HP** | Hit points. A unit reaching 0 HP is killed. |
+| **Moves** | Movement points available each turn. Terrain costs movement points to enter. |
+| **Level** | Unit power tier (0–5 in practice). Determines XP gained when killed and upkeep cost. |
+| **XP** | Experience accumulated. Reaches a threshold to advance to the next level. |
+| **Alignment** | Lawful, Neutral, Chaotic, or Liminal — affects damage bonuses by time of day. |
+| **Cost** | Gold to recruit. Typically 10–20 gold for level 1 units. |
+
+Attacks are described as **damage × strikes**: for example, a Spearman's spear is listed as `7×3`, meaning 7 damage per hit over up to 3 strikes.
+
+### Alignment
+
+Alignment determines how the time of day affects a unit's damage output. See [Gameplay Basics](/gameplay/basics) for the full time-of-day table.
+
+| Alignment | Day bonus | Night bonus | Note |
+|-----------|-----------|-------------|------|
+| Lawful | +25% | −25% | Humans, Merfolk, Drakes, Woses |
+| Chaotic | −25% | +25% | Orcs, Undead, Saurians |
+| Neutral | — | — | Elves, Dwarves, Nagas |
+| Liminal | −25% at day & night | — at twilight | Some specialist units |
+
+<Note>
+Alignment affects damage dealt, not damage received. A Lawful unit attacking at night still takes the same damage in return from a counterattack; it simply deals less.
+</Note>
+
+## Unit traits
+
+Most units receive two traits assigned randomly at recruitment. Traits provide subtle but important differences between two units of the same type.
+
+### Common randomly-assigned traits
+
+| Trait | Effect |
+|-------|--------|
+| **Intelligent** | Requires 20% less XP to advance a level. Most useful early in a campaign when reaching level 2 quickly matters. Less useful once units are already at max level. |
+| **Quick** | +1 movement point, but 5% fewer max HP. Dramatically improves mobility for slow units like Heavy Infantry or Trolls. Quick units are worse at holding contested positions. |
+| **Resilient** | +4 HP plus +1 HP per level above 1. A reliable all-around defensive improvement, especially valuable on units with high defense ratings or resistances. |
+| **Strong** | +1 damage per successful melee strike, +1 max HP. Best on units with many strikes per attack (e.g., Elvish Fighter's 4-strike sword). Can turn a near-kill into a kill. |
+
+### Race-specific traits
+
+| Trait | Applies to | Effect |
+|-------|-----------|--------|
+| **Dextrous** | Elves only | +1 damage per ranged strike. Reflects elven natural talent with the bow. |
+| **Fearless** | Heavy Infantry, Necrophage, Trolls, Walking Corpses | Does not suffer the unfavorable time-of-day damage penalty. |
+| **Feral** | Bats, Falcons | Only 50% defense in villages regardless of base terrain. |
+| **Healthy** | Some Dwarves | +1 HP per level, and rest-heals 2 HP each turn even when moving or fighting. |
+
+### Non-random traits
+
+These traits are assigned by the scenario or are intrinsic to the unit type:
+
+| Trait | Effect |
+|-------|--------|
+| **Aged** | −8 HP, −1 movement, −1 melee damage. Applied to very old units. |
+| **Dim** | +20% XP required to advance. |
+| **Elemental** | Immune to poison; drain and plague have no effect. |
+| **Loyal** | No upkeep cost. Never given to recruited units. Voluntarily joining units often carry this. |
+| **Mechanical** | Immune to poison; drain and plague have no effect. |
+| **Slow** | −1 movement, +5% max HP. Used for large, unwieldy units. |
+| **Undead** | Immune to poison; drain and plague have no effect. |
+| **Weak** | −1 HP and −1 melee damage. |
+
+## Attack types
+
+Every attack has one of six damage types. Units have resistances (or vulnerabilities) to each type. Using the right attack type against a specific unit type is one of the highest-leverage tactical decisions in Wesnoth.
+
+| Type | Description | Example weapons |
+|------|-------------|-----------------|
+| **Blade** | Cutting attacks | Sword, scimitar, axe, drake claws |
+| **Pierce** | Penetrating attacks | Spear, pike, arrow, javelin |
+| **Impact** | Blunt force | Mace, staff, club, troll fist |
+| **Cold** | Ice-based | Dark Adept chill wave, ice attacks |
+| **Fire** | Flame-based | Drake fire breath, fire mage attacks |
+| **Arcane** | Magical dispelling | White mage attack, dispels undead magic |
+
+<Note>
+Arcane attacks are specifically effective against Undead and other magically animated units. If you are fighting a Necromancer's army, arcane-attack units like White Mages are worth their weight in gold.
+</Note>
+
+Resistance values above 100% mean the unit takes more damage from that type (vulnerability). Below 100% means it takes less damage (resistance). For example, Skeletons have `blade=60` (40% resistance to blade) but `impact=120` (20% vulnerability to impact).
+
+### Attack range
+
+- **Melee**: The attacker and defender must be in adjacent hexes. If you attack with a melee weapon, the enemy counterattacks with a melee weapon if they have one.
+- **Ranged**: Usable across any distance within weapon range. If you attack ranged, the enemy counterattacks ranged. If the enemy has no weapon of the matching range, they cannot retaliate at all — a significant advantage.
+
+## Weapon specials
+
+Many attacks carry special properties that change combat significantly:
+
+| Special | Type | Effect |
+|---------|------|--------|
+| **Backstab** | Offensive | Deals double damage if an enemy of the target is on the opposite side and is not incapacitated. Requires careful positioning. |
+| **Berserk** | Both | Combat continues until one combatant is killed or 30 rounds of attacks have occurred. |
+| **Charge** | Offensive | Double damage on attack; the unit also takes double damage from the counterattack. |
+| **Drain** | Either | Heals the attacker for half the damage dealt (rounded down). |
+| **Firststrike** | Either | This unit always attacks first, even when defending. Useful for defensive pike units. |
+| **Magical** | Either | Always has a 70% chance to hit regardless of the defender's terrain defense. |
+| **Marksman** | Offensive | When used offensively, the attack always has at least a 60% chance to hit. |
+| **Plague** | Either | A unit killed by this attack is replaced with a Walking Corpse on the attacker's side. Does not affect Undead or units in villages. |
+| **Poison** | Either | The target loses 8 HP per turn until cured or reduced to 1 HP. Poison cannot on its own kill a unit. |
+| **Slow** | Either | Halves the target's damage and doubles its movement costs until the target ends a turn. |
+| **Petrify** | Either | Turns the target to stone. Petrified units cannot move or attack. |
+| **Swarm** | Either | Number of strikes scales with the unit's remaining HP percentage. A unit at 3/4 HP gets 3/4 of its normal strikes. |
+
+<Warning>
+Charge is extremely risky. If your charging unit has low HP or faces an opponent with a stronger counterattack, the double-incoming damage can easily kill your unit. Always calculate the expected return damage before charging.
+</Warning>
+
+## Combat resolution
+
+### Hit chance
+
+When two units fight, each strike is resolved independently. The probability that a strike hits the **defender** equals the **defender's defense rating** on their current terrain. Defense is expressed as the chance to avoid being hit — a unit with 60% defense in forest means the attacker has only a 40% chance to hit per strike.
+
+<Note>
+The Magical special overrides defense entirely and always hits at exactly 70%. The Marksman special ensures the attacker never has worse than 60% to hit (offensively only).
+</Note>
+
+### Damage calculation
+
+When a strike lands:
+
+```
+final_damage = base_damage × time_of_day_modifier × (1 − resistance)
+```
+
+Where `resistance` is expressed as a fraction (e.g., 40% resistance = 0.40, so the multiplier is 0.60).
+
+For example:
+- A Lawful Spearman (7 damage per hit) attacks during Morning (+25%) against a unit with 20% blade resistance:
+  - `7 × 1.25 × 0.80 = 7` (rounded, but demonstrates the stacking)
+
+The full attack exchange resolves all strikes from both sides in sequence: the attacker strikes, then the defender counterstrikes, alternating until all strikes are used or a unit reaches 0 HP.
+
+### Retaliation rule
+
+- Melee attack → enemy retaliates with melee (if available)
+- Ranged attack → enemy retaliates with ranged (if available)
+- If the enemy has no matching range weapon, they cannot retaliate
+
+<Tip>
+If an enemy unit has no ranged weapon, always attack it with your ranged unit. You deal damage for free.
+</Tip>
+
+## Unit abilities
+
+Beyond weapon specials, some units have persistent **abilities** that affect themselves or adjacent units:
+
+| Ability | Effect |
+|---------|--------|
+| **Ambush** | Unit hides in forests; invisible to enemies unless adjacent. Enemy discovering this unit immediately loses remaining movement. |
+| **Concealment** | Hides in villages (non-water); same reveal mechanic as Ambush. |
+| **Cures** | Removes poison from adjacent allies (ally does not heal the same turn it is cured). |
+| **Feeding** | Gains 1 max HP permanently each time it kills a unit (excluding plague-immune units). |
+| **Heals +4 / +8** | Adjacent wounded allies heal up to 4 or 8 HP at the start of each turn. Does not cure poison. |
+| **Illuminates** | Nearby units fight as if it is dusk when it is night, or day when it is dusk. Buffs Lawful, nerfs Chaotic. |
+| **Leadership** | Adjacent friendly units of lower level deal 25% × level difference extra damage. |
+| **Nightstalk** | Unit becomes invisible at night, same mechanic as Ambush. |
+| **Regenerates** | Heals 8 HP per turn automatically. Also removes poison instead of healing when poisoned. |
+| **Skirmisher** | Ignores all enemy ZOC; can move through hexes adjacent to enemies freely. |
+| **Steadfast** | Resistances are doubled (up to 50% max) when defending. Vulnerabilities are not affected. |
+| **Submerge** | Hides in deep water; invisible to enemies unless adjacent. |
+| **Teleport** | Can teleport between any two friendly villages in one move. |
+
+## Death and experience
+
+When a unit dies:
+- The killing unit receives **8 × enemy level** XP (or 4 XP for a level 0 kill).
+- Any unit that fought but did not kill receives **1 × enemy level** XP.
+- The dead unit is permanently gone. In campaigns, it cannot be recalled.
+
+<Warning>
+Losing high-level veterans is very costly in a campaign. A level 3 unit represents dozens of kills' worth of XP. Never risk a veteran in a fight it might lose unless the tactical gain justifies it.
+</Warning>
+
+If a unit is poisoned and reaches 1 HP from poison damage, it survives at 1 HP — poison alone cannot kill. The unit must be killed outright by a regular attack.
+
+## Healing
+
+Units recover HP in three ways:
+
+1. **Village rest**: A unit in a village heals 8 HP at the start of each turn.
+2. **Adjacent healer**: A unit next to a Heals +4 or Heals +8 unit recovers that amount each turn.
+3. **Rest**: A unit that does not move or fight during a turn heals 2 HP. This stacks on top of village or healer HP (maximum 10 HP per turn total).
+
+Poison prevents normal healing. A poisoned unit must be cured first (by a village, a unit with **Cures**, or **Regenerates**) before it can benefit from healing again.
+
+<Note>
+A poisoned unit next to a healer stops losing HP that turn — the healer suppresses the poison damage — but the poison is not removed. Only Cures, a village, or Regenerates actually removes the poisoned condition.
+</Note>

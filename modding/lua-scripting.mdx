@@ -1,0 +1,594 @@
+---
+title: "Lua Scripting"
+description: "Use Lua to write advanced game scripts in Wesnoth — event handlers, unit manipulation, map queries, and WML integration with the wesnoth Lua API."
+---
+
+Wesnoth embeds [Lua 5.4](https://www.lua.org/) as a first-class scripting engine. Lua scripts can do anything WML can do and much more: they can iterate over units, query and modify the map, perform arithmetic, call back into WML actions, and register event handlers that fire on every turn, attack, or move. The engine exposes its API through a global `wesnoth` table and several companion modules.
+
+## Embedding Lua in WML
+
+The `[lua]` tag runs a Lua code block. The implementation in `data/lua/wml-tags.lua` is:
+
+```lua
+function wml_actions.lua(cfg)
+    cfg = wml.shallow_literal(cfg)
+    local bytecode, message = load(cfg.code or "", cfg.name or nil)
+    if not bytecode then error("~lua:" .. message, 0) end
+    bytecode(wml.get_child(cfg, "args"))
+end
+```
+
+In WML you write:
+
+```wml
+[event]
+    name=start
+    [lua]
+        code = <<
+            local units = wesnoth.units.find_on_map({side = 1})
+            for _, u in ipairs(units) do
+                wesnoth.interface.add_chat_message("Debug", u.type .. " at " .. u.x .. "," .. u.y)
+            end
+        >>
+    [/lua]
+[/event]
+```
+
+The `<<` / `>>` delimiters create a multi-line string that preserves newlines and does not require escaping quotes.
+
+You can also pass structured data into the script with an `[args]` child tag. The bytecode function receives it as its first argument:
+
+```wml
+[lua]
+    code = <<
+        local args = ...
+        local target_side = args.side
+        wesnoth.audio.music_list.play(args.track)
+    >>
+    [args]
+        side=2
+        track=battle.ogg
+    [/args]
+[/lua]
+```
+
+### Loading external Lua files
+
+For anything beyond a few lines, use `wesnoth.dofile` or `wesnoth.require` to load a separate `.lua` file. *Heir to the Throne* uses this pattern in its `_main.cfg`:
+
+```wml
+[lua]
+    code = <<
+        wesnoth.dofile('campaigns/Heir_To_The_Throne/lua/companion_message.lua')
+        wesnoth.dofile('campaigns/Heir_To_The_Throne/lua/popups.lua')
+        wesnoth.dofile('lua/skip_animations.lua')
+    >>
+[/lua]
+```
+
+`wesnoth.require` is like `require` but searches Wesnoth's data paths. Use it for core library modules:
+
+```lua
+local location_set = wesnoth.require "location_set"
+local functional   = wesnoth.require "functional"
+```
+
+<Warning>
+Lua variables are not persisted in save files unless you store them in WML variables via `wml.variables`. If you rely on Lua globals between saves, register your setup code in a `preload` event so it re-runs when a save is loaded.
+</Warning>
+
+## The `wesnoth` Lua API
+
+The `wesnoth` global table is the main entry point. Its sub-tables each cover a domain of the engine.
+
+### `wesnoth.units`
+
+Provides functions to find, create, modify, and move units. Key functions from `data/lua/core/units.lua`:
+
+```lua
+-- Find all units on the map matching a WML filter
+local my_units = wesnoth.units.find_on_map({side = 1})
+
+-- Find units on both map and recall list
+local all_side1 = wesnoth.units.find({side = 1})
+
+-- Get a unit at a specific hex
+local u = wesnoth.units.get(10, 15)
+
+-- Place a unit on the map
+local new_unit = wesnoth.units.create({
+    type = "Elvish Fighter",
+    side = 1,
+    x = 10,
+    y = 15,
+    generate_name = true,
+})
+wesnoth.units.to_map(new_unit)
+
+-- Remove a unit from the map
+wesnoth.units.erase(u)
+
+-- Move a unit to the recall list
+wesnoth.units.to_recall(u)
+
+-- Advance a unit
+wesnoth.units.advance(u)
+```
+
+#### Modifying unit attributes
+
+Units are userdata objects. You can read and write their attributes directly:
+
+```lua
+local u = wesnoth.units.get(10, 15)
+if u then
+    -- Read attributes
+    print(u.type)          -- "Elvish Fighter"
+    print(u.hitpoints)     -- current HP
+    print(u.max_hitpoints) -- maximum HP
+    print(u.experience)    -- current XP
+    print(u.side)          -- side number
+    print(u.x, u.y)        -- map position
+
+    -- Write attributes
+    u.hitpoints = u.max_hitpoints  -- full heal
+    u.moves = 0                    -- exhaust movement
+    u.side = 2                     -- switch sides
+end
+```
+
+The `wesnoth.units.modify` function applies a table of changes to every unit matching a filter:
+
+```lua
+-- From data/lua/core/units.lua
+function wesnoth.units.modify(filter, vars)
+    local units = wesnoth.units.find(filter)
+    for u in pairs(units) do
+        for k, v in pairs(vars) do
+            u[k] = v
+        end
+    end
+end
+
+-- Usage: fully heal every unit on side 1
+wesnoth.units.modify({side = 1}, {hitpoints = nil}) -- nil resets to max
+```
+
+#### Unit stats and combat
+
+```lua
+local u = wesnoth.units.get(10, 15)
+
+-- Defense percentage on a terrain type
+local def = wesnoth.units.defense_on(u, "Gs")      -- e.g. 40 (means 40% defense)
+local cth = wesnoth.units.chance_to_be_hit(u, "Gs") -- 100 - defense
+
+-- Movement cost on terrain
+local cost = wesnoth.units.movement_on(u, "Gs")
+
+-- Resistance against a damage type
+local res = wesnoth.units.resistance_against(u, "blade", false) -- false = not defending
+```
+
+### `wesnoth.map`
+
+The map module provides terrain queries and geometry helpers. The `wesnoth.current.map` object represents the active scenario map:
+
+```lua
+-- Read the terrain at a hex
+local terrain = wesnoth.current.map[{10, 15}]  -- e.g. "Gg" for flat grass
+-- or equivalently:
+local terrain = wesnoth.current.map[10][15]
+
+-- Set the terrain at a hex
+wesnoth.current.map[{10, 15}] = "Ww"  -- shallow water
+
+-- Check if a location is on the playable board
+local on_board = wesnoth.current.map:on_board(10, 15)
+
+-- Map dimensions
+local w = wesnoth.current.map.playable_width
+local h = wesnoth.current.map.playable_height
+```
+
+#### Terrain code utilities (`data/lua/core/map.lua`)
+
+```lua
+-- Split a terrain code into base and overlay
+local base, overlay = wesnoth.map.split_terrain_code("Gs^Fp")
+-- base = "Gs", overlay = "Fp"
+
+-- Produce a code that replaces only the base terrain
+local code = wesnoth.map.replace_base("Gs^Fp")  -- "Gs^"
+
+-- Produce a code that replaces only the overlay
+local code = wesnoth.map.replace_overlay("Gs^Fp")  -- "^Fp"
+
+-- Measure distance between two hexes
+local dist = wesnoth.map.distance_between({10, 5}, {14, 8})
+
+-- Find the nearest location from a set of candidates
+local nearest = wesnoth.map.nearest_loc({10, 5}, candidate_list)
+```
+
+#### Iterating adjacent hexes
+
+```lua
+-- Iterate over on-map hexes adjacent to (10, 15)
+for x, y in wesnoth.map.iter_adjacent(wesnoth.current.map, 10, 15) do
+    local terrain = wesnoth.current.map[{x, y}]
+    print(x, y, terrain)
+end
+```
+
+### `wesnoth.sides`
+
+```lua
+-- Get a side object
+local side = wesnoth.sides[1]
+print(side.gold)          -- current gold
+print(side.income)        -- per-turn income
+print(side.controller)    -- "human", "ai", or "null"
+print(side.team_name)     -- alliance identifier
+
+-- Modify side gold
+side.gold = side.gold + 50
+
+-- Check if two sides are enemies
+local are_enemies = wesnoth.sides.is_enemy(1, 2)
+
+-- Find sides matching a filter
+local human_sides = wesnoth.sides.find({controller = "human"})
+
+-- Iterate over all sides (from data/lua/core/sides.lua)
+for side, i in wesnoth.sides.iter() do
+    print("Side " .. i .. " has " .. side.gold .. " gold")
+end
+```
+
+### `wesnoth.game_config`
+
+Provides read/write access to global game configuration:
+
+```lua
+local cfg = wesnoth.game_config
+print(cfg.version)           -- Wesnoth version string
+print(cfg.base_income)       -- default per-turn income
+print(cfg.village_income)    -- gold per village per turn
+print(cfg.recall_cost)       -- cost to recall a unit
+
+-- Enable strict Lua error checking
+cfg.strict_lua = true
+```
+
+### `wml` module
+
+The `wml` module exposes WML variable access, tag building, and config manipulation:
+
+```lua
+-- Read/write WML variables
+wml.variables["my_flag"] = "yes"
+local flag = wml.variables["my_flag"]
+
+-- Array access
+wml.variables["scores[0].value"] = 100
+local len = wml.variables["scores.length"]
+
+-- Fire a WML action from Lua
+wml.fire("message", {
+    speaker = "narrator",
+    message = "Hello from Lua!",
+})
+
+-- Build a WML tag table
+local unit_tag = wml.tag.unit {
+    type = "Elvish Fighter",
+    side = 1,
+    x = 10, y = 15,
+}
+```
+
+## Registering event handlers
+
+### `wesnoth.game_events.add`
+
+The primary API for registering Lua event handlers. Handlers must be registered from a `preload` event or a top-level `[lua]` tag so they survive save/load cycles:
+
+```lua
+wesnoth.game_events.add{
+    name = "moveto",
+    priority = 0.5,
+    first_time_only = false,
+    action = function()
+        local ctx = wesnoth.current.event_context
+        local u = wesnoth.units.get(ctx.x1, ctx.y1)
+        if u and u.side == 1 then
+            wml.fire("message", {
+                speaker = "unit",
+                message = "I moved to " .. ctx.x1 .. "," .. ctx.y1,
+            })
+        end
+    end
+}
+```
+
+### The `on_event` pattern
+
+`data/lua/on_event.lua` provides a simpler interface. Load it with `wesnoth.require` and use the returned function:
+
+```lua
+-- From data/lua/on_event.lua:
+-- on_event(eventname, priority?, fcn)
+-- priority defaults to 0.5
+-- first_time_only is always false
+
+local on_event = wesnoth.require "on_event"
+
+on_event("start", function(ctx)
+    wml.fire("message", {
+        speaker = "narrator",
+        message = "The scenario has started.",
+    })
+end)
+
+on_event("moveto", 10, function(ctx)
+    -- Higher priority (10) runs before default (0.5)
+    local u = wesnoth.units.get(ctx.x1, ctx.y1)
+    if u then
+        print("Unit " .. u.type .. " moved.")
+    end
+end)
+```
+
+<Info>
+`on_event` always registers repeating handlers (`first_time_only = false`). Use `wesnoth.game_events.add` directly if you need a one-shot handler.
+</Info>
+
+### Firing WML events from Lua
+
+```lua
+-- Fire a named event
+wesnoth.game_events.fire("my_custom_event")
+
+-- Fire with primary unit location
+wesnoth.game_events.fire("die", 10, 15)
+
+-- Fire by event ID
+wesnoth.game_events.fire_by_id("unique-event-id", 10, 15, 20, 25)
+```
+
+## The helper module
+
+`data/lua/helper.lua` is a compatibility shim. In Wesnoth 1.19+, its functions have moved into the core modules. The module documents the canonical replacements:
+
+<CodeGroup>
+
+```lua Old API (deprecated)
+local helper = wesnoth.require "helper"
+
+-- Iterate over sides matching a filter
+for side, i in helper.get_sides({controller="human"}) do
+    print(side.gold)
+end
+
+-- Adjacent tile iterator (validates map bounds)
+for x, y in helper.adjacent_tiles(10, 15) do
+    print(x, y)
+end
+```
+
+```lua Current API
+-- wesnoth.sides.iter replaces helper.get_sides and helper.all_teams
+for side, i in wesnoth.sides.iter({controller="human"}) do
+    print(side.gold)
+end
+
+-- wesnoth.map.iter_adjacent replaces helper.adjacent_tiles
+for x, y in wesnoth.map.iter_adjacent(wesnoth.current.map, 10, 15) do
+    print(x, y)
+end
+
+-- wml.get_child replaces helper.get_child
+local child = wml.get_child(cfg, "filter")
+
+-- wml.variables_proxy replaces helper.set_wml_var_metatable
+local vars = wml.variables_proxy
+```
+
+</CodeGroup>
+
+`helper.adjacent_tiles` is retained without deprecation because it additionally validates that the location is on the board — a convenience the lower-level `wesnoth.map.get_adjacent_hexes` does not provide:
+
+```lua
+-- helper.lua (still valid)
+function helper.adjacent_tiles(x, y, with_borders)
+    local adj = {wesnoth.map.get_adjacent_hexes(x, y)}
+    local i = 0
+    return function()
+        while i < #adj do
+            i = i + 1
+            local u, v = adj[i][1], adj[i][2]
+            if wesnoth.current.map:on_board(u, v, with_borders) then
+                return u, v
+            end
+        end
+        return nil
+    end
+end
+```
+
+## Map functions in practice
+
+### Reading and setting terrain
+
+```lua
+local map = wesnoth.current.map
+
+-- Read terrain at a hex
+local t = map[{15, 10}]
+print(t)  -- e.g. "Gg" (flat grass)
+
+-- Set terrain (replaces both base and overlay)
+map[{15, 10}] = "Ww"  -- shallow water
+
+-- Replace only the overlay, preserving the base
+local new_code = wesnoth.map.replace_overlay("^Fp")  -- forest overlay
+map[{15, 10}] = new_code
+
+-- Replace only the base terrain, preserving any overlay
+local new_code = wesnoth.map.replace_base("Gs")
+map[{15, 10}] = new_code
+```
+
+### Terrain hex references
+
+When you access a hex via `wesnoth.current.map[x][y]`, you get a `terrain_hex` reference object with additional properties (defined in `data/lua/core/map.lua`):
+
+```lua
+local hex = wesnoth.current.map[15][10]
+
+print(hex.terrain)           -- full terrain code
+print(hex.base_terrain)      -- base terrain without overlay
+print(hex.overlay_terrain)   -- overlay part only
+print(hex.fogged)            -- is it fogged for the current side?
+print(hex.shrouded)          -- is it shrouded?
+print(hex.label)             -- visible map label, if any
+
+-- Time of day at this hex
+local tod = hex.time_of_day
+print(tod.lawful_bonus)      -- e.g. 25 at dawn
+
+-- Set fog
+hex.fogged = true
+
+-- Set a map label
+hex.label = "Keep of the Enemy"
+```
+
+## Unit manipulation examples
+
+### Iterating and filtering units
+
+```lua
+-- Find all wounded units on side 1
+local wounded = wesnoth.units.find_on_map({
+    side = 1,
+    formula = "hitpoints < max_hitpoints",
+})
+
+for _, u in ipairs(wounded) do
+    print(u.type, u.hitpoints, "/", u.max_hitpoints)
+end
+```
+
+### Finding attacks
+
+```lua
+-- From data/lua/core/units.lua
+function wesnoth.units.find_attack(unit, filter)
+    for i, atk in ipairs(unit.attacks) do
+        if atk:matches(filter) then return atk, i end
+    end
+end
+
+local u = wesnoth.units.get(10, 15)
+if u then
+    local sword, idx = wesnoth.units.find_attack(u, {type = "blade"})
+    if sword then
+        print("Sword attack: " .. sword.damage .. "×" .. sword.number)
+    end
+end
+```
+
+### Unit worth calculation
+
+The `unit_worth` tag implementation in `wml-tags.lua` shows how to compute unit value from Lua:
+
+```lua
+-- Replicated from wml_actions.unit_worth in data/lua/wml-tags.lua
+local u = wesnoth.units.find_on_map({id = "Konrad"})[1]
+if u then
+    local ut = wesnoth.unit_types[u.type]
+    local hp_ratio = u.hitpoints / u.max_hitpoints
+    local xp_ratio = u.experience / u.max_experience
+    local best_adv_cost = ut.cost
+    for _, adv_type in ipairs(ut.advances_to) do
+        local uta = wesnoth.unit_types[adv_type]
+        if uta and uta.cost > best_adv_cost then
+            best_adv_cost = uta.cost
+        end
+    end
+    local worth = math.floor(math.max(ut.cost * hp_ratio, best_adv_cost * xp_ratio))
+    print("Unit worth: " .. worth)
+end
+```
+
+## Syncing and multiplayer
+
+In multiplayer and networked games, each client runs Lua independently. Any code that produces game-state changes must be **synchronised** — all clients must reach the same result. Use `wesnoth.sync.evaluate_single` for this:
+
+```lua
+-- Evaluate a choice on the primary client, then broadcast the result
+local result = wesnoth.sync.evaluate_single(function()
+    -- This runs only on the deciding client
+    return {chosen = mathx.random_choice("A,B,C")}
+end)
+-- result.chosen is now identical on every client
+wml.fire("message", {speaker = "narrator", message = "Chosen: " .. result.chosen})
+```
+
+<Warning>
+Never use `math.random` in synchronised contexts. Use `mathx.random_choice` or WML variable `rand=` instead — these are synchronised across clients automatically.
+</Warning>
+
+## Error handling
+
+Use `pcall` to catch errors without crashing the scenario:
+
+```lua
+local ok, err = pcall(function()
+    local u = wesnoth.units.get(999, 999)  -- off-map, returns nil
+    print(u.type)  -- would error: indexing nil
+end)
+
+if not ok then
+    wesnoth.log("warn", "Caught error: " .. tostring(err))
+end
+```
+
+To raise a structured WML error that shows a user-facing message:
+
+```lua
+if not wesnoth.units.get(10, 15) then
+    wml.error("[my_tag] expected a unit at (10,15) but found none.")
+end
+```
+
+`wml.error` raises a Lua error with a message that the engine formats as a WML error dialog rather than a crash.
+
+<Note>
+The `[lua]` tag implementation in `wml-tags.lua` shows how the engine formats Lua syntax errors: `error("~lua:" .. message, 0)`. The `~lua:` prefix tells the error reporter to label the error as originating in a Lua block rather than in WML.
+</Note>
+
+## The deprecation system
+
+The Wesnoth Lua API has a formal deprecation mechanism (`data/lua/core/_initial.lua`) used for functions that have been superseded:
+
+```lua
+-- wesnoth.deprecate_api marks old names as deprecated
+-- and redirects them to the new implementation.
+-- Example from _initial.lua:
+wesnoth.create_unit = wesnoth.deprecate_api(
+    'wesnoth.create_unit',       -- old name (for the warning message)
+    'wesnoth.units.create',      -- new name
+    1,                           -- deprecation level (1 = use new API, not removed yet)
+    nil,                         -- removal version
+    wesnoth.units.create         -- actual implementation
+)
+```
+
+When `wesnoth.game_config.strict_lua` is `true`, deprecated APIs return `nil` instead of working. Enable this during development to catch compatibility issues early:
+
+```lua
+wesnoth.game_config.strict_lua = true
+```

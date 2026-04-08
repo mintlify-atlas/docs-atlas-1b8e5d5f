@@ -1,0 +1,539 @@
+---
+title: "Defining Units with WML"
+description: "How to create custom unit types in The Battle for Wesnoth using the Wesnoth Markup Language (WML)."
+---
+
+Every unit in Wesnoth is described by a `[unit_type]` tag in a `.cfg` file. This page walks through each component of a unit definition, with examples drawn directly from the game's core unit files.
+
+<Info>
+Unit definition files live under `data/core/units/` in the Wesnoth source tree, organized by faction (e.g., `humans/`, `elves/`, `undead/`). Custom units for add-ons typically go in a `units/` subdirectory of your add-on folder.
+</Info>
+
+## The `[unit_type]` tag
+
+Every unit type is wrapped in a single `[unit_type]` block. All attributes and sub-tags that describe the unit appear inside it.
+
+```wml minimal unit_type
+[unit_type]
+    id=My Unit
+    name= _ "My Unit"
+    race=human
+    image="units/my-unit.png"
+    hitpoints=30
+    movement_type=smallfoot
+    movement=5
+    experience=40
+    level=1
+    alignment=lawful
+    advances_to=null
+    cost=14
+    usage=fighter
+[/unit_type]
+```
+
+---
+
+## Core stats
+
+### Required fields
+
+| Attribute | Type | Description |
+|---|---|---|
+| `id` | string | Internal identifier used everywhere in WML. Must be unique across all loaded unit types. |
+| `name` | translatable string | Display name shown in the UI. Prefix with `_ ` to mark it for translation. |
+| `race` | string | Race id (e.g., `human`, `elf`, `undead`). Affects traits, names, and the unit help page. |
+| `image` | path | Path to the unit's base sprite, relative to `data/`. |
+| `hitpoints` | integer | Maximum HP. |
+| `movement_type` | string | References a `[movetype]` id that sets movement costs and base defense. |
+| `movement` | integer | Movement points per turn. |
+| `experience` | integer | XP needed to advance to the next level. |
+| `level` | integer | Unit level (1–5 in practice). Affects leadership bonuses, recall cost, and balance. |
+| `alignment` | string | `lawful`, `neutral`, or `chaotic`. Determines day/night combat bonus. |
+| `advances_to` | comma-separated ids | Units this type can advance to. Use `null` for a terminal unit. |
+| `cost` | integer | Gold cost to recruit. |
+| `usage` | string | AI hint: `fighter`, `archer`, `healer`, `scout`, `mixed fighter`. |
+
+### Optional display fields
+
+| Attribute | Description |
+|---|---|
+| `profile` | Path to a portrait image (`.webp`). |
+| `small_profile` | Path to a smaller portrait (shown in unit info panel). |
+| `description` | Translatable lore text shown in the help browser. |
+| `die_sound` | Sound file or macro played on death. |
+| `gender` | `male`, `female`, or `male,female` (enables a `[female]` sub-block). |
+
+---
+
+## Real examples from core units
+
+The following examples are taken verbatim from the Wesnoth source.
+
+<CodeGroup>
+
+```wml Spearman (humans/Loyalist_Spearman.cfg)
+[unit_type]
+    id=Spearman
+    name= _ "Spearman"
+    race=human
+    image="units/human-loyalists/spearman.png"
+    profile="portraits/humans/spearman.webp"
+    hitpoints=36
+    movement_type=smallfoot
+    movement=5
+    experience=42
+    level=1
+    alignment=lawful
+    advances_to=Swordsman,Pikeman,Javelineer
+    cost=14
+    usage=fighter
+    die_sound={SOUND_LIST:HUMAN_DIE}
+    [attack]
+        name=spear
+        description=_"spear"
+        type=pierce
+        range=melee
+        damage=7
+        number=3
+        icon=attacks/spear.png
+        specials_list=firststrike
+    [/attack]
+    [attack]
+        name=javelin
+        description=_"javelin"
+        icon=attacks/javelin-human.png
+        type=pierce
+        range=ranged
+        damage=6
+        number=1
+    [/attack]
+[/unit_type]
+```
+
+```wml Elvish Archer (elves/Archer.cfg)
+[unit_type]
+    id=Elvish Archer
+    name= _ "Elvish Archer"
+    race=elf
+    gender=male,female
+    image="units/elves-wood/archer.png"
+    profile="portraits/elves/archer.webp"
+    hitpoints=29
+    movement_type=woodland
+    movement=6
+    experience=44
+    level=1
+    alignment=neutral
+    advances_to=Elvish Ranger,Elvish Marksman
+    cost=17
+    usage=archer
+    die_sound={SOUND_LIST:ELF_HIT}
+    [attack]
+        name=sword
+        description=_"sword"
+        icon=attacks/sword-elven.png
+        type=blade
+        range=melee
+        damage=5
+        number=2
+    [/attack]
+    [attack]
+        name=bow
+        description=_"bow"
+        icon=attacks/bow-elven.png
+        type=pierce
+        range=ranged
+        damage=5
+        number=4
+    [/attack]
+[/unit_type]
+```
+
+```wml Mage (humans/Mage.cfg)
+[unit_type]
+    id=Mage
+    name= _ "Mage"
+    race=human
+    gender=male,female
+    image="units/human-magi/mage.png"
+    profile="portraits/humans/mage.webp"
+    hitpoints=24
+    movement_type=smallfoot
+    movement=5
+    experience=48
+    level=1
+    alignment=lawful
+    advances_to=White Mage,Red Mage
+    cost=20
+    usage=mixed fighter
+    die_sound={SOUND_LIST:HUMAN_DIE}
+    [attack]
+        name=staff
+        description=_"staff"
+        icon=attacks/staff-magic.png
+        type=impact
+        range=melee
+        damage=5
+        number=1
+    [/attack]
+    [attack]
+        name=missile
+        description=_"missile"
+        icon=attacks/magic-missile.png
+        type=fire
+        range=ranged
+        damage=7
+        number=3
+        specials_list=magical
+    [/attack]
+[/unit_type]
+```
+
+</CodeGroup>
+
+---
+
+## Defining attacks
+
+Each attack a unit can make is defined with an `[attack]` sub-tag.
+
+```wml attack block
+[attack]
+    name=spear
+    description=_"spear"
+    icon=attacks/spear.png
+    type=pierce
+    range=melee
+    damage=7
+    number=3
+    specials_list=firststrike
+[/attack]
+```
+
+### Attack attributes
+
+| Attribute | Description |
+|---|---|
+| `name` | Internal attack name. Also used to match animation blocks. |
+| `description` | Translatable display name shown in the UI. |
+| `icon` | Path to the attack icon image. |
+| `type` | Damage type: `blade`, `pierce`, `impact`, `fire`, `cold`, `arcane`. |
+| `range` | `melee` or `ranged`. |
+| `damage` | Damage per hit. |
+| `number` | Number of strikes per attack sequence. |
+| `specials_list` | Comma-separated list of weapon special ids (e.g., `firststrike`, `magical`, `slow`). Alternatively, use a full `[specials]` block for inline definitions. |
+
+<Tip>
+You can define specials inline with a `[specials]` block instead of `specials_list=`. This is useful when you need a custom special not defined by a macro.
+</Tip>
+
+---
+
+## Movement types
+
+The `movement_type=` attribute references a `[movetype]` defined elsewhere (typically in `data/core/units.cfg` or race files). Movement types bundle:
+
+- **Movement costs** per terrain (`[movement_costs]`)
+- **Defense percentages** per terrain (`[defense]`)
+- **Base resistances** (`[resistance]`)
+
+Common built-in movement type ids:
+
+| id | Used by |
+|---|---|
+| `smallfoot` | Most human infantry |
+| `woodland` | Elves |
+| `undeadfoot` | Skeleton infantry |
+| `undeadspirit` | Ghosts, wraiths |
+| `mounted` | Cavalry |
+| `fly` | Gryphons, bats |
+| `dwarvenfoot` | Dwarves |
+
+You can override parts of the movement type inline inside `[unit_type]`:
+
+```wml inline defense override
+[unit_type]
+    id=Elvish Fighter
+    movement_type=woodland
+    # Override only forest defense for this unit
+    [defense]
+        forest=40
+    [/defense]
+    ...
+[/unit_type]
+```
+
+This pattern (seen in `elves/Fighter.cfg` via the `{LESS_NIMBLE_ELF}` macro) overrides a single terrain value without redefining the entire movement type.
+
+---
+
+## Resistances
+
+A `[resistance]` block inside `[unit_type]` overrides the resistances provided by the movement type. Values are percentages: 100 = no modification, less than 100 = takes more damage, greater than 100 = takes less damage.
+
+```wml resistance block
+[resistance]
+    blade=90
+    pierce=90
+    impact=90
+[/resistance]
+```
+
+This example, from `humans/Loyalist_General.cfg`, gives the General 10% extra resistance to physical damage types.
+
+For increased pierce resistance, as in `humans/Loyalist_Halberdier.cfg`:
+
+```wml pierce resistance
+[resistance]
+    pierce=60
+[/resistance]
+```
+
+A value of 60 means the unit takes 40% less damage from pierce attacks.
+
+---
+
+## Terrain defense
+
+A `[defense]` block sets the percentage chance to be missed when attacked on each terrain type. Higher is better for the defender.
+
+```wml defense block (mountain unit)
+[defense]
+    shallow_water=80
+    reef=70
+    swamp_water=80
+    flat=70
+    sand=70
+    forest=70
+    hills=40
+    mountains=30
+    village=50
+    castle=40
+    cave=50
+    frozen=70
+    fungus=60
+[/defense]
+```
+
+This is the `MOUNTAIN_DEFENSE` macro from `data/core/macros/movetypes.cfg`, used by dwarves and trolls.
+
+---
+
+## Abilities
+
+Abilities are passive effects attached to a unit. They are declared inside an `[abilities]` sub-tag, or via the shorthand `abilities_list=` attribute:
+
+```wml abilities_list shorthand
+# Shorthand — references ability ids defined in abilities macros
+abilities_list=heals_4
+
+# Equivalent inline block
+[abilities]
+    {ABILITY_HEALS}
+[/abilities]
+```
+
+The Elvish Shaman (`elves/Shaman.cfg`) uses `abilities_list=heals_4`. The Elvish Druid uses `abilities_list=heals_8,cures`.
+
+For a full `[abilities]` block example (leadership):
+
+```wml leadership ability
+[abilities]
+    [leadership]
+        id=leadership
+        value="(25 * (level - other.level))"
+        cumulative=no
+        name= _ "leadership"
+        female_name= _ "female^leadership"
+        description= _ "This unit can lead other troops in battle.
+
+All adjacent lower-level units from the same side deal 25% more damage for each difference in level."
+        affect_self=no
+        [affect_adjacent]
+            [filter]
+                formula="level < other.level"
+            [/filter]
+        [/affect_adjacent]
+    [/leadership]
+[/abilities]
+```
+
+The General (`humans/Loyalist_General.cfg`) uses `abilities_list=leadership` as shorthand for this definition.
+
+See [Abilities and Attack Specials](/content/abilities-and-attacks) for the full list of built-in abilities.
+
+---
+
+## Advancing to
+
+Units advance to new types when they accumulate enough experience. Control this with:
+
+- `advances_to=` — comma-separated list of unit type ids the unit can advance to.
+- `experience=` — XP threshold for advancement.
+- Use `advances_to=null` for terminal units (no advancement).
+
+```wml advancement chain
+# Level 1 unit with two advancement choices
+id=Spearman
+experience=42
+advances_to=Swordsman,Pikeman,Javelineer
+
+# Terminal level 3 unit
+id=Halberdier
+experience=150
+advances_to=null
+```
+
+When multiple advance targets are listed, the player chooses at level-up time.
+
+<Note>
+The `{AMLA_DEFAULT}` macro, seen on terminal units like `Halberdier` and `General`, adds After-Maximum-Level-Advancement options so the unit can continue to improve after reaching max level.
+</Note>
+
+---
+
+## Death and animation events
+
+### Death animation
+
+The `[death]` block defines what plays when the unit dies:
+
+```wml death animation (Mage)
+[death]
+    start_time=0
+    [frame]
+        duration=60
+        image="units/human-magi/mage-die-1.png"
+    [/frame]
+    [frame]
+        duration=50
+        image="units/human-magi/mage-die-2.png"
+    [/frame]
+    # ... additional frames
+[/death]
+```
+
+### Standing and idle animations
+
+```wml standing animation (Spearman)
+[standing_anim]
+    start_time=0
+    [if]
+        direction=s,se,sw
+        [frame]
+            image="units/human-loyalists/spearman-stand-s-[1~7,6,7~2].png:200"
+        [/frame]
+    [/if]
+    [else]
+        direction=n,ne,nw
+        [frame]
+            image="units/human-loyalists/spearman-stand-n-[1~5,4,5,4,5~2].png:200"
+        [/frame]
+    [/else]
+[/standing_anim]
+```
+
+### Attack animations
+
+Attack animations are matched to attacks by name using `[filter_attack]`:
+
+```wml attack animation
+[attack_anim]
+    [filter_attack]
+        name=spear
+    [/filter_attack]
+    start_time=-325
+    direction=s
+    offset="0:180,0~0.5:145,0.5~0:200"
+    [frame]
+        image="units/human-loyalists/spearman-attack-se-1.png:100"
+    [/frame]
+    [frame]
+        image="units/human-loyalists/spearman-attack-s-[2,3].png:[100,75]"
+    [/frame]
+    {SOUND:HIT_AND_MISS spear.ogg spear-miss.ogg -100}
+[/attack_anim]
+```
+
+<Tip>
+You can have multiple `[attack_anim]` blocks for the same attack filtered by `direction=` (e.g., `s`, `n`, `ne,nw`). Wesnoth picks the matching block based on the hex direction of combat.
+</Tip>
+
+---
+
+## Gender variants
+
+If `gender=male,female` is set, define a `[female]` sub-block to override any attributes that differ for the female sprite:
+
+```wml female variant
+[unit_type]
+    id=Mage
+    gender=male,female
+    image="units/human-magi/mage.png"
+    # ...
+    [female]
+        name= _ "female^Mage"
+        gender=female
+        image="units/human-magi/mage+female.png"
+        profile="portraits/humans/mage+female.webp"
+        die_sound={SOUND_LIST:HUMAN_FEMALE_DIE}
+        # Override animations for female sprite here
+    [/female]
+[/unit_type]
+```
+
+Only attributes that differ need to appear in `[female]`. Everything else is inherited from the parent block.
+
+---
+
+## Complete minimal custom unit
+
+```wml complete custom unit
+[unit_type]
+    id=Forest Sentinel
+    name= _ "Forest Sentinel"
+    race=elf
+    image="units/elves-wood/archer.png"
+    profile="portraits/elves/archer.webp"
+    hitpoints=32
+    movement_type=woodland
+    movement=6
+    experience=40
+    level=1
+    alignment=neutral
+    advances_to=null
+    cost=16
+    usage=fighter
+    description= _ "A guardian of the ancient wood."
+    die_sound={SOUND_LIST:ELF_HIT}
+
+    [attack]
+        name=sword
+        description=_"sword"
+        icon=attacks/sword-elven.png
+        type=blade
+        range=melee
+        damage=6
+        number=3
+    [/attack]
+
+    [attack]
+        name=bow
+        description=_"bow"
+        icon=attacks/bow-elven.png
+        type=pierce
+        range=ranged
+        damage=6
+        number=3
+        specials_list=marksman
+    [/attack]
+
+    [abilities]
+        {ABILITY_SKIRMISHER}
+    [/abilities]
+
+    [resistance]
+        fire=110
+    [/resistance]
+[/unit_type]
+```

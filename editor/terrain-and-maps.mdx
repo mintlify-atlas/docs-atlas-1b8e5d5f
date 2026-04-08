@@ -1,0 +1,283 @@
+---
+title: "Terrain and Map Design"
+description: "Reference for Wesnoth terrain types, codes, overlays, and principles of effective map design for multiplayer balance and campaign atmosphere."
+---
+
+Every hex on a Wesnoth map is assigned a terrain type that determines movement costs, defense percentages, healing, income, and visual appearance. Understanding terrain codes and categories is essential for building well-designed maps.
+
+---
+
+## Terrain categories
+
+The editor groups terrain types into the categories defined in `data/core/editor/terrain-groups.cfg`. Each category has a button in the palette sidebar:
+
+<CardGroup cols={3}>
+  <Card title="Water" icon="waves">
+    Deep ocean, shallow coastal water, swamp, kelp forest, ford, and coastal reef. Most land units move slowly or cannot enter at all.
+  </Card>
+  <Card title="Flat" icon="minus">
+    Grassland, dirt, roads, stone floors, wooden floors, and rugs. Low defense (30–40%) but full movement for most units.
+  </Card>
+  <Card title="Desert" icon="sun">
+    Desert sands, beach, oasis, dunes, crater. Reptilian and saurian units move freely; most others pay extra movement.
+  </Card>
+  <Card title="Forest" icon="trees">
+    Deciduous, pine, tropical, and palm forests, mushroom groves. High defense (50–60%) for most units; cavalry is penalized.
+  </Card>
+  <Card title="Rough" icon="mountain">
+    Hills, mountains, volcanoes, dunes. Impassable peaks block even fliers; standard mountains give ~60% defense.
+  </Card>
+  <Card title="Cave" icon="circle-dot">
+    Cave floor, earthy cave, rocky cave, mycelium. Dwarves and trolls excel here; most races suffer penalties.
+  </Card>
+  <Card title="Castle" icon="castle">
+    Castle and keep hexes for each faction. Keeps (`K*`) allow recruitment; castle hexes (`C*`) provide high defense.
+  </Card>
+  <Card title="Village" icon="house">
+    All village types. Heal 8 HP per turn and grant income when captured. Defense is typically 50–60%.
+  </Card>
+  <Card title="Bridge" icon="minus">
+    Wooden, stone, and cave bridges as overlays. Treated as grassland or the underlying terrain, whichever is better for the unit.
+  </Card>
+  <Card title="Embellishments" icon="sparkles">
+    Decorative overlays: flowers, fences, windmills, campfires, water lilies, runes. No movement effect on their own.
+  </Card>
+  <Card title="Obstacle" icon="ban">
+    Impassable walls, cave walls, chasms, lava. No unit can enter without flying (or in the case of stone walls, at all).
+  </Card>
+  <Card title="Special" icon="star">
+    Void, fog, shroud, overlay markers used for scripting. Normally not placed directly on playable maps.
+  </Card>
+</CardGroup>
+
+---
+
+## Terrain code reference
+
+Wesnoth uses short ASCII codes to represent terrain in `.map` files. Codes starting with `^` are **overlays** placed on top of a base terrain. The following table lists commonly used terrain types taken directly from `data/core/terrain.cfg`:
+
+### Water
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Wo` | Medium Deep Water | Deep Water | Submerge 0.5; only fliers and strong swimmers can enter |
+| `Wog` | Gray Deep Water | Deep Water | Alias of deep water archetype |
+| `Wot` | Tropical Deep Water | Deep Water | Visual variant |
+| `Ww` | Medium Shallow Water | Shallow Water | Submerge 0.4; most land units slow and low defense |
+| `Wwg` | Gray Shallow Water | Shallow Water | Visual variant |
+| `Wwt` | Tropical Shallow Water | Shallow Water | Visual variant |
+| `Wwf` | Ford | Ford | Alias of Gt and Wst; best bonus applies |
+| `Wwr` | Medium Coastal Reef | Coastal Reef | Submerge 0.3; merfolk/naga get 70% defense |
+| `Ss` | Swamp Water Reed | Swamp | Submerge 0.4 |
+| `Sm` | Muddy Quagmire | Swamp | Visual variant of swamp |
+
+### Flat and roads
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Gg` | Green Grass | Grassland | Standard flat terrain |
+| `Gs` | Semi-dry Grass | Grassland | Alias of Gt |
+| `Gd` | Dry Grass | Grassland | Alias of Gt |
+| `Gll` | Leaf Litter | Grassland | Used in autumn/fall map themes |
+| `Re` | Regular Dirt | Dirt | Alias of Gt |
+| `Rb` | Dark Dirt | Dirt | Visual variant |
+| `Rd` | Dry Dirt | Dirt | Desert/flat crossover |
+| `Rr` | Regular Cobbles | Road | Alias of Gt; road graphics |
+| `Rrc` | Clean Gray Cobbles | Road | Cleaner visual variant |
+| `Rp` | Overgrown Cobbles | Road | Alias of Gt |
+| `Rrd` | Gravel | Road | Desert road variant |
+
+### Frozen
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Ai` | Ice | Ice | Alias of At; most units 20–40% defense |
+| `Aa` | Snow | Snow | Alias of At |
+
+### Desert
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Dd` | Desert Sands | Desert | Alias of Dt |
+| `Ds` | Beach Sands | Sand | Alias of Dt; most units 20–40% defense |
+| `^Do` | Oasis | Oasis | Overlay on Dd; heals 8 HP like a village, no income |
+| `Hd` | Dunes | Dunes | Alias of Dt and Ht |
+| `Mdd` | Desert Mountains | Mountains | Alias of Mt |
+
+### Forest overlays
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `^Fds` | Summer Deciduous Forest | Forest | Default base: Gs |
+| `^Fdf` | Fall Deciduous Forest | Forest | Default base: Gll |
+| `^Fdw` | Winter Deciduous Forest | Forest | Default base: Gll |
+| `^Fms` | Summer Mixed Forest | Forest | Default base: Gs |
+| `^Fp` | Pine Forest | Forest | Default base: Gll |
+| `^Fpa` | Snowy Pine Forest | Forest | Default base: Aa; alias includes At |
+| `^Ft` | Tropical Forest | Forest | Default base: Gs |
+| `^Ftr` | Rainforest | Forest | Default base: Gll |
+| `^Tf` | Mushroom Grove | Mushroom Grove | Default base: Tb (mycelium) |
+
+### Hills and mountains
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Hh` | Regular Hills | Hills | ~50% defense most units; dwarves 60% |
+| `Hhd` | Dry Hills | Hills | Fall/rough crossover |
+| `Ha` | Snow Hills | Hills | Alias of At and Ht |
+| `Mm` | Regular Mountains | Mountains | ~60% defense; heavy cavalry cannot enter |
+| `Md` | Dry Mountains | Mountains | Desert variant |
+| `Ms` | Snowy Mountains | Mountains | Alias of At and Mt |
+| `Mm^Xm` | Regular Impassable Mountains | Mountains | No unit can enter, including fliers |
+| `Mv` | Volcano | Volcano | Alias of Qt; light=25 |
+
+### Cave
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Uu` | Cave Floor | Cave | Alias of Ut |
+| `Uue` | Earthy Cave Floor | Cave | Visual variant |
+| `Uh` | Rockbound Cave | Rockbound Cave | Alias of Ut and Ht; ~50% defense |
+| `Tb` | Mycelium | Mycelium | Base for mushroom overlays |
+| `Ur` | Cave Path | Road | Alias of Gt; road in caves |
+| `Xu` | Natural Cave Wall | Cave Wall | Alias of Xt; impassable |
+| `Xos` | Stone Wall | Stone Wall | Alias of Xt |
+| `Qlf` | Lava | Lava | Alias of Qt; light=25 |
+| `Qxu` | Regular Chasm | Chasm | Alias of Qt; only fliers can cross |
+
+### Castle and keeps
+
+| Code | Editor name | Game name | Notes |
+|---|---|---|---|
+| `Ch` | Human Castle | Castle | `recruit_onto=yes`; ~60% defense |
+| `Kh` | Human Castle Keep | Keep | `recruit_from=yes`; allows recruitment |
+| `Co` | Orcish Castle | Castle | |
+| `Ko` | Orcish Keep | Keep | |
+| `Cv` | Elven Castle | Castle | |
+| `Kv` | Elven Castle Keep | Keep | |
+| `Cud` | Dwarven Underground Castle | Castle | Underground variant |
+| `Kud` | Dwarven Underground Keep | Keep | Underground variant |
+| `Ce` | Encampment | Encampment | Field encampment; no walls |
+| `Ke` | Encampment Keep | Encampment Keep | |
+| `Cd` | Desert Castle | Castle | Desert visual |
+| `Kd` | Desert Keep | Keep | |
+| `Chr` | Ruined Human Castle | Ruined Castle | Still recruitable |
+| `Khr` | Ruined Human Castle Keep | Ruined Keep | |
+
+### Villages (overlays)
+
+All village codes start with `^V`. Villages have `heals=8` and `gives_income=yes`.
+
+| Code | Editor name | Default base |
+|---|---|---|
+| `^Vh` | Cottage | `Gs` |
+| `^Vha` | Snowy Cottage | `Aa` |
+| `^Vhr` | Ruined Cottage | `Gd` |
+| `^Vhc` | Human City | `Rr` |
+| `^Ve` | Elven Village | `Gg` |
+| `^Vo` | Orcish Village | `Gd` |
+| `^Vc` | Hut | `Gs` |
+| `^Vca` | Snowy Hut | `Aa` |
+| `^Vl` | Log Cabin | `Gs` |
+| `^Vda` | Adobe Village | `Dd` |
+| `^Vu` | Cave Village | `Uu` |
+| `^Vud` | Dwarven Village | `Uu` |
+| `^Vm` | Merfolk Village | `Ww` |
+| `^Vhs` | Swamp Village | `Ss` |
+| `^Vaa` | Igloo | `Aa` |
+| `^Vwm` | Windmill Village | `Gg` |
+
+### Bridges (overlays)
+
+| Code | Editor name | Notes |
+|---|---|---|
+| `^Bw\|` | Wooden Bridge (N-S) | Alias of Gt and base; `unit_height_adjust=22` |
+| `^Bw/` | Wooden Bridge (NE-SW) | |
+| `^Bw\` | Wooden Bridge (SE-NW) | |
+| `^Bsb\|` | Basic Stone Bridge (N-S) | |
+| `^Bs\|` | Cave Chasm Bridge (N-S) | Over Qxu; alias of Ut |
+| `^Bh\|` | Hanging Bridge (N-S) | Over Qxu |
+
+---
+
+## Terrain overlays
+
+An overlay is a second terrain layer placed on top of a base. In `.map` files, overlays are indicated with `^`:
+
+```
+Gg^Vh   # green grass base with a human cottage village overlay
+Ww^Bw|  # shallow water base with a wooden bridge overlay
+Uu^Tf   # cave floor base with a mushroom grove overlay
+Dd^Do   # desert base with an oasis overlay
+```
+
+The `default_base` field in terrain.cfg specifies which base is automatically added when you place an overlay in the editor without an explicit base. For example, placing a `^Vh` cottage in the editor automatically sets the base to `Gs` (semi-dry grass) unless you paint an explicit base first.
+
+<Note>
+  Embellishment overlays (flowers, fences, campfires, runes, etc.) are purely visual and do not affect movement or defense. They start with `^E` or similar prefixes. Use them to add atmosphere without changing gameplay.
+</Note>
+
+---
+
+## The terrain palette
+
+In the editor, the terrain palette is displayed in the left sidebar. Use the group buttons at the top of the palette to filter by category. Hovering over a terrain tile shows its full name in a tooltip.
+
+- **Left-click** a terrain tile in the palette to select it for painting.
+- **Right-click** on the canvas to sample (pick) the terrain of the hex under the cursor.
+- Terrain types that are overlays show a small `^` indicator.
+
+---
+
+## Mixed terrain and transitions
+
+Wesnoth uses a transition system to blend terrain borders visually. When two different terrain types share an edge, the engine automatically selects the correct transition graphics from `terrain_graphics.cfg`. You do not need to place transitions manually — they render in real time as you paint.
+
+For smooth, natural-looking maps:
+- Avoid hard 1-hex patches of a different terrain type surrounded entirely by another (the transitions become a small, awkward island).
+- Gradual gradients work best: grassland → hills → mountains.
+- Rivers should be at least two hexes wide for the water terrain to tile correctly.
+
+---
+
+## The .map file format
+
+A `.map` file is a plain-text grid of terrain codes, one row per line, columns separated by commas. Each cell is the terrain code of one hex. The first line is always the map size header.
+
+```
+20 14
+Ww, Ww, Ww, Gg, Gg, Gg, Hh, Hh, Mm, Mm, Mm, Hh, Hh, Gg, Gg, Gg, Ww, Ww, Ww, Ww
+Ww, Ww, Gg, Gg, Gg, Hh, Hh, Mm, Mm, Mm, Hh, Hh, Gg, Gg, ^Vh, Gg, Gg, Ww, Ww, Ww
+Ww, Gg, Gg, Hh, Kh, Ch, Ch, Hh, Gg, Gg, Gg, Gg, ^Vh, Gg, Gg, Gg, Gg, Gg, Ww, Ww
+...
+```
+
+Starting positions are stored as named locations appended after the grid:
+
+```
+# Starting positions
+1=5,3
+2=15,3
+```
+
+---
+
+## Map design tips
+
+### Multiplayer balance
+
+- **Symmetry**: Mirror the map horizontally, vertically, or rotationally so both sides have equal access to resources.
+- **Village count**: Aim for roughly equal numbers of villages accessible to each side in the early game. An imbalance in villages leads to an imbalance in income and ultimately in unit production.
+- **Village distance**: Villages that are too close to starting keeps get contested quickly, rewarding aggressive play. Villages that are too far lead to passive turtling. A distance of 3–6 hexes from the keep is a useful baseline.
+- **Chokepoints**: One or two chokepoints per lane makes positioning meaningful. Too many chokepoints rewards defensive factions; too few rewards cavalry and flankers.
+
+### Campaign atmosphere
+
+- **Coherent theme**: Pick terrain types from one climate. A snowy campaign map should use `Aa`, `Ha`, `Ms`, snowy forest overlays (`^Fpa`, `^Fda`), and snowy villages (`^Vha`, `^Voa`).
+- **Landmarks**: Place a unique feature — a ruined castle (`Chr`), a cave entrance, a desert oasis (`^Do`) — to give players a visual anchor and story context.
+- **Interior maps**: For dungeon scenarios, use cave floor (`Uu`), stone walls (`Xos`), cave paths (`Ur`), and mushroom overlays (`^Tf`) to build a readable underground space.
+- **Water as obstacle**: Use deep water (`Wo`) and chasms (`Qxu`) to divide the map into regions connected by bridges or fords (`Wwf`), creating natural lanes.
+
+<Tip>
+  Playtest your map at every stage of development. Load it in-game with two AI sides and observe where armies clash, which villages get taken first, and whether one side has a consistent advantage due to terrain asymmetry.
+</Tip>

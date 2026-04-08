@@ -1,0 +1,186 @@
+---
+title: "Using the Map Editor"
+description: "A practical guide to the Wesnoth built-in map editor: launching, navigation, terrain painting, placing units and starting positions, and saving your work."
+---
+
+The Battle for Wesnoth ships with a built-in map editor that lets you create and modify maps and scenarios without leaving the game. It supports terrain painting, starting position placement, unit placement, items, labels, and undo/redo for all operations.
+
+## Launching the editor
+
+<Tabs>
+  <Tab title="From the main menu">
+    On the main menu, choose **Map Editor**. The editor opens with an empty canvas or the last-opened file.
+  </Tab>
+  <Tab title="From the command line">
+    Pass the `--editor` flag to launch directly into the editor:
+
+    ```bash
+    wesnoth --editor
+    ```
+
+    To open a specific file on startup:
+
+    ```bash
+    wesnoth --editor path/to/my_map.map
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## The editor interface
+
+The editor UI consists of four main areas:
+
+<CardGroup cols={2}>
+  <Card title="Canvas" icon="grid-2x2">
+    The main hex grid where you paint terrain, place units, and set starting positions. Scroll with middle-click drag or the arrow keys. Zoom with the scroll wheel.
+  </Card>
+  <Card title="Toolbar" icon="wrench">
+    A row of tool buttons across the top. Each tool controls what a click on the canvas does: paint terrain, fill, select, place units, place items, or manage starting positions.
+  </Card>
+  <Card title="Terrain palette" icon="palette">
+    A sidebar panel showing available terrain types grouped by category (water, flat, forest, rough, cave, castle, village, bridge, etc.). Click a category icon to filter the list, then click a terrain tile to select it.
+  </Card>
+  <Card title="Mini-map" icon="map">
+    A small overview of the entire map in the corner. Click on the mini-map to jump the viewport to that region.
+  </Card>
+</CardGroup>
+
+---
+
+## Creating a new map
+
+<Steps>
+  <Step title="Open the new map dialog">
+    Go to **File → New Map** (or press **Ctrl+N**). A dialog appears with size and generation options.
+  </Step>
+  <Step title="Set the map dimensions">
+    Enter the width and height in hexes. Standard multiplayer maps range from 20×20 to 50×50. Campaign maps can be larger or smaller depending on the scenario's needs.
+
+    <Note>
+      Map dimensions cannot be changed after creation without using **Map → Resize Map**, which pads or crops the edges with a fill terrain. Plan your size in advance to avoid restructuring.
+    </Note>
+  </Step>
+  <Step title="Choose a fill terrain or generate randomly">
+    The default fill terrain is used for every hex when the map is blank. You can choose any terrain from the palette as your starting fill.
+
+    To generate a map procedurally, check **Generate Map** and pick a generator (default, cave, or island). Set a seed and any generator-specific parameters such as hill density or water percentage.
+  </Step>
+  <Step title="Confirm and start editing">
+    Click **OK**. The canvas fills with your chosen terrain (or a generated layout). You can now begin painting.
+  </Step>
+</Steps>
+
+To open an existing map: **File → Open Map**, then navigate to a `.map` or `.cfg` file.
+
+---
+
+## Brush sizes
+
+The brush determines how many hexes are affected by a single click or drag. Five built-in brushes are defined in `data/core/editor/brushes.cfg`:
+
+| Brush | Coverage |
+|---|---|
+| Single Hex | Exactly one hex |
+| Radius 1 Hex | A center hex plus its six immediate neighbors (7 hexes) |
+| Radius 2 Hex | Center plus all hexes within 2 steps (19 hexes) |
+| Hex Line NW-SE | A diagonal line of three hexes oriented NW-SE |
+| Hex Line SW-NE | A diagonal line of three hexes oriented SW-NE |
+
+Cycle through brushes with **B** or select them in the toolbar. The current brush shape is shown as a highlight when you hover over the canvas.
+
+<Tip>
+  Use the Single Hex brush for fine detail work along coastlines and around castle keeps. Switch to Radius 1 or 2 for quickly filling large open areas like ocean or grassland.
+</Tip>
+
+---
+
+## Painting terrain
+
+1. Select a terrain from the palette sidebar.
+2. Select a brush from the toolbar.
+3. Left-click or click-drag on the canvas to paint.
+
+The **Fill** tool (bucket icon) flood-fills a contiguous region of the same terrain with your selected terrain. This is useful for replacing large bodies of water or converting entire open areas in one click.
+
+<Note>
+  Terrain in Wesnoth is layered. A hex has a **base terrain** and optionally an **overlay**. When you paint an overlay terrain (marked with `^` in its code, such as `^Vh` for a cottage village), the editor places it on top of the existing base. Painting a base terrain replaces the base but leaves any existing overlay in place unless you use **Map → One Layer** mode.
+</Note>
+
+---
+
+## Placing starting positions
+
+Each playable side needs a starting position so that the engine knows where to place that side's leader and keep at the start of the scenario.
+
+1. Select the **Starting Position** tool from the toolbar (flag icon).
+2. Click a keep hex on the canvas. A dialog appears asking for the position number (1 for side 1, 2 for side 2, etc.).
+3. The position marker appears on that hex and is saved as a named location in the map file.
+
+<Note>
+  Starting positions must be placed on keep terrain (`Kh`, `Ko`, `Kv`, etc.) for the leader to recruit from adjacent castle hexes. Placing a starting position on non-keep terrain is valid but will prevent recruitment.
+</Note>
+
+---
+
+## Placing and editing units
+
+The **Unit** tool lets you place preview units directly on the canvas. These units appear in the scenario when it is loaded but are not fully configured here — detailed attributes (level, items, AI behavior) must be set in the scenario's WML.
+
+1. Select the **Unit** tool from the toolbar.
+2. Right-click the canvas to open the unit type picker.
+3. Choose a unit type and click **OK**.
+4. Click a hex to place the unit.
+
+Left-click an existing unit to select it. Right-click a placed unit to change its type, side, or other properties available in the editor dialog.
+
+<Tip>
+  Unit placement in the editor is best used for pre-placed enemies, bosses, or NPCs. Player-recruited units are generated dynamically at runtime and do not need to be placed here.
+</Tip>
+
+---
+
+## Undo and redo
+
+Every painting, fill, placement, and deletion is recorded in a per-map undo stack. Use:
+
+- **Ctrl+Z** — undo the last action
+- **Ctrl+Y** (or **Ctrl+Shift+Z**) — redo
+
+The undo stack is stored in the `map_context` object and persists as long as the map tab is open. Closing a map tab discards its undo history.
+
+---
+
+## Saving your work
+
+<Tabs>
+  <Tab title="Save as a .map file">
+    **File → Save Map** (or **Ctrl+S**) writes the map to a `.map` file containing only the raw terrain grid and starting positions. This is the minimal format used by multiplayer scenarios that reference a map file externally.
+
+    ```
+    # terrain data begins immediately, one row per line
+    Gg, Gg, Gg, Kh, Ch, Ch
+    Gg, Gg, ^Vh, Gg, Gg, Gg
+    Ww, Ww, Ww, Gg, Hh, Mm
+    ```
+  </Tab>
+  <Tab title="Save as a scenario .cfg">
+    **File → Save Scenario** writes a `.cfg` file that embeds the map data inside a `[scenario]` WML block and includes side definitions, objectives, events, and other scenario properties you have configured in the editor.
+
+    Use this format when you are building a campaign scenario that needs sides, gold, and win conditions — not just terrain.
+  </Tab>
+</Tabs>
+
+### Map files vs scenario files
+
+| | `.map` file | `.cfg` scenario file |
+|---|---|---|
+| Contains | Terrain grid only | Full WML: terrain + sides + events |
+| Used for | Multiplayer maps, referenced by scenario | Single-player campaigns, stand-alone scenarios |
+| Editable without WML | Yes | Partially — terrain is visual; events need WML |
+| Loaded by | `map_file=` key in a `[scenario]` or `[multiplayer]` block | Loaded directly as a scenario |
+
+<Warning>
+  If you save a scenario `.cfg` and then also edit the raw WML externally, re-saving from the editor will overwrite any manual WML changes that the editor does not understand. Keep a version-controlled copy of your `.cfg` files if you edit them outside the editor.
+</Warning>

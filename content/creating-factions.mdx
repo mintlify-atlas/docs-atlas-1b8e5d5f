@@ -1,0 +1,510 @@
+---
+title: "Creating Custom Factions and Eras"
+description: "How to define multiplayer factions and group them into an era using WML, with real examples from the Wesnoth core faction files."
+---
+
+In Wesnoth multiplayer, an **era** is the complete set of factions available for players to choose from when setting up a game. Each faction is defined as a `[multiplayer_side]` block; one or more factions are collected into an `[era]` block.
+
+<Info>
+The built-in eras live in `data/multiplayer/eras.cfg`. The individual faction files are in `data/multiplayer/factions/`. You can examine `loyalists-default.cfg`, `rebels-default.cfg`, etc. for real examples to build on.
+</Info>
+
+---
+
+## What an era is
+
+An era defines:
+
+- Which factions exist and what units they can recruit.
+- Which unit types can be chosen as leaders.
+- AI recruitment preferences for each faction.
+- Optional game-rule modifications applied to every match in that era.
+- Optional events that fire during games using that era.
+
+Players pick their faction when joining a multiplayer lobby before the game starts. If your era is installed as an add-on, it appears in the era drop-down alongside the built-in ones.
+
+---
+
+## The `[era]` tag
+
+```wml minimal era
+[era]
+    id=era_my_custom
+    name= _ "My Custom Era"
+    description= _ "A small era for testing custom factions."
+
+    # Faction definitions go here
+    [multiplayer_side]
+        ...
+    [/multiplayer_side]
+[/era]
+```
+
+### Era attributes
+
+| Attribute | Required | Description |
+|---|---|---|
+| `id` | Yes | Unique string identifier. Must not clash with other installed eras. |
+| `name` | Yes | Translatable display name shown in the lobby. |
+| `description` | No | Short description shown in the era selection UI. |
+| `type` | No | `hybrid` allows the era to appear in both competitive and casual matchmaking. |
+
+---
+
+## The `[multiplayer_side]` tag
+
+Each faction is a `[multiplayer_side]` block nested inside `[era]` (or inside a macro that the era includes).
+
+```wml multiplayer_side
+[multiplayer_side]
+    id=Loyalists
+    name= _"Loyalists"
+    image="units/human-loyalists/lieutenant.png"
+    type=random
+    leader=Lieutenant,Swordsman,Pikeman,Javelineer,Shock Trooper,Longbowman,White Mage,Red Mage
+    random_leader=Lieutenant,Swordsman,Pikeman,Javelineer,Longbowman,White Mage,Red Mage
+    recruit=Cavalryman,Horseman,Spearman,Fencer,Heavy Infantryman,Bowman,Mage,Merman Fighter
+    terrain_liked=Gg, Ww, Wo
+    [ai]
+        recruitment_pattern=fighter,fighter,fighter,archer,mixed fighter,scout
+    [/ai]
+[/multiplayer_side]
+```
+
+Source: `data/multiplayer/factions/loyalists-default.cfg`
+
+### Faction attributes
+
+| Attribute | Description |
+|---|---|
+| `id` | Unique faction identifier. |
+| `name` | Translatable display name shown to players. |
+| `image` | Path to the faction's portrait/icon, shown in the lobby. |
+| `type` | `random` lets Wesnoth randomly assign this faction when a player picks "Random". |
+| `leader` | Comma-separated list of unit type ids available as leader choices. |
+| `random_leader` | Subset of `leader` used when the leader is randomly selected. |
+| `recruit` | Comma-separated list of unit types available to recruit during the game. |
+| `terrain_liked` | Terrain codes the AI prefers when placing its starting position. |
+| `description` | Rich text description shown in the lobby, may include `[img]` tags. |
+
+---
+
+## Real faction examples from core
+
+<CodeGroup>
+
+```wml Loyalists (loyalists-default.cfg)
+[multiplayer_side]
+    id=Loyalists
+    name= _"Loyalists"
+    image="units/human-loyalists/lieutenant.png"
+    type=random
+    leader=Lieutenant,Swordsman,Pikeman,Javelineer,Shock Trooper,Longbowman,White Mage,Red Mage
+    random_leader=Lieutenant,Swordsman,Pikeman,Javelineer,Longbowman,White Mage,Red Mage
+    recruit=Cavalryman,Horseman,Spearman,Fencer,Heavy Infantryman,Bowman,Mage,Merman Fighter
+    terrain_liked=Gg, Ww, Wo
+    [ai]
+        recruitment_pattern=fighter,fighter,fighter,archer,mixed fighter,scout
+    [/ai]
+[/multiplayer_side]
+```
+
+```wml Rebels (rebels-default.cfg)
+[multiplayer_side]
+    id=Rebels
+    name= _"Rebels"
+    image="units/elves-wood/captain.png"
+    type=random
+    leader=Elvish Captain,Elvish Hero,Elvish Ranger,Elvish Marksman,Elvish Druid,Elvish Sorceress,White Mage,Red Mage,Elder Wose
+    random_leader=Elvish Captain,Elvish Hero,Elvish Ranger,Elvish Marksman,Elvish Druid,Elvish Sorceress,White Mage,Red Mage
+    recruit=Elvish Fighter,Elvish Archer,Mage,Elvish Shaman,Elvish Scout,Wose,Merman Hunter
+    terrain_liked=Ff, Fa, Ss, Ww
+    [ai]
+        recruitment_pattern=fighter,fighter,archer,archer,mixed fighter,healer,scout
+    [/ai]
+[/multiplayer_side]
+```
+
+```wml Northerners (northerners-default.cfg)
+[multiplayer_side]
+    id=Northerners
+    name= _"Northerners"
+    image="units/orcs/warrior.png"
+    type=random
+    leader=Orcish Warrior,Troll,Troll Rocklobber,Orcish Crossbowman,Orcish Slayer
+    recruit=Orcish Grunt,Troll Whelp,Wolf Rider,Orcish Archer,Orcish Assassin,Naga Fighter,Goblin Spearman
+    terrain_liked=Hh, Ha, Mm, Ss
+    [ai]
+        recruitment_pattern=fighter,fighter,fighter,mixed fighter,archer,scout
+    [/ai]
+[/multiplayer_side]
+```
+
+```wml Knalgan Alliance (knalgans-default.cfg)
+[multiplayer_side]
+    id=Knalgan Alliance
+    name=_"Knalgan Alliance"
+    image="units/dwarves/steelclad.png"
+    type=random
+    leader=Dwarvish Steelclad,Dwarvish Thunderguard,Dwarvish Stalwart,Rogue,Trapper
+    recruit=Dwarvish Guardsman,Dwarvish Fighter,Dwarvish Ulfserker,Dwarvish Thunderer,Thief,Poacher,Footpad,Gryphon Rider
+    terrain_liked=Hh, Ha, Mm
+    [ai]
+        recruitment_pattern=fighter,fighter,fighter,mixed fighter,archer,scout
+    [/ai]
+[/multiplayer_side]
+```
+
+</CodeGroup>
+
+---
+
+## How the built-in era is structured
+
+The Default era (`data/multiplayer/eras.cfg`) uses include macros to pull in each faction file:
+
+```wml eras.cfg
+[era]
+    id=era_default
+    name= _ "Default"
+    description= _ "The standard era for Wesnoth multiplayer. Consists of seven factions and is generally balanced."
+    type=hybrid
+
+    {ERA_DEFAULT}
+[/era]
+```
+
+`ERA_DEFAULT` expands to:
+
+```wml ERA_DEFAULT macro (multiplayer.cfg)
+#define ERA_DEFAULT
+    {RANDOM_SIDE}
+    {multiplayer/factions/loyalists-default.cfg}
+    {multiplayer/factions/rebels-default.cfg}
+    {multiplayer/factions/northerners-default.cfg}
+    {multiplayer/factions/undead-default.cfg}
+    {multiplayer/factions/knalgans-default.cfg}
+    {multiplayer/factions/drakes-default.cfg}
+    {multiplayer/factions/dunefolk-default.cfg}
+
+    {QUICK_4MP_LEADERS}
+    {TURNS_OVER_ADVANTAGE}
+#enddef
+```
+
+The `{RANDOM_SIDE}` macro adds a "Random" option to the faction picker:
+
+```wml RANDOM_SIDE macro (multiplayer.cfg)
+#define RANDOM_SIDE
+    [multiplayer_side]
+        id=Random
+        name= _"Random"
+        image="units/random-dice.png"
+        random_faction=yes
+    [/multiplayer_side]
+#enddef
+```
+
+---
+
+## Creating a minimal era
+
+<Steps>
+
+<Step title="Create your add-on directory structure">
+
+Your add-on needs at minimum:
+
+```
+my_era/
+├── _main.cfg          # Entry point, loaded by Wesnoth
+├── era.cfg            # Era and faction definitions
+└── units/             # Custom unit .cfg files (if any)
+```
+
+</Step>
+
+<Step title="Write the entry point">
+
+`_main.cfg` tells Wesnoth what to load. For an era-only add-on:
+
+```wml _main.cfg
+#textdomain wesnoth-my_era
+
+[era]
+    {~add-ons/my_era/era.cfg}
+[/era]
+```
+
+Or more commonly, inline the content directly:
+
+```wml _main.cfg (inline)
+#textdomain wesnoth-my_era
+
+{~add-ons/my_era/era.cfg}
+```
+
+</Step>
+
+<Step title="Define your factions in era.cfg">
+
+```wml era.cfg
+#textdomain wesnoth-my_era
+
+[era]
+    id=era_forest_war
+    name= _ "Forest War"
+    description= _ "A two-faction era pitting forest elves against hill dwarves."
+
+    [multiplayer_side]
+        id=Forest Elves
+        name= _ "Forest Elves"
+        image="units/elves-wood/archer.png"
+        type=random
+        leader=Elvish Captain,Elvish Ranger,Elvish Druid
+        random_leader=Elvish Captain,Elvish Ranger
+        recruit=Elvish Fighter,Elvish Archer,Elvish Shaman,Elvish Scout
+        terrain_liked=Ff, Ss
+        [ai]
+            recruitment_pattern=fighter,fighter,archer,healer,scout
+        [/ai]
+    [/multiplayer_side]
+
+    [multiplayer_side]
+        id=Hill Dwarves
+        name= _ "Hill Dwarves"
+        image="units/dwarves/steelclad.png"
+        type=random
+        leader=Dwarvish Steelclad,Dwarvish Thunderguard
+        random_leader=Dwarvish Steelclad,Dwarvish Thunderguard
+        recruit=Dwarvish Guardsman,Dwarvish Fighter,Dwarvish Ulfserker,Dwarvish Thunderer,Gryphon Rider
+        terrain_liked=Hh, Mm
+        [ai]
+            recruitment_pattern=fighter,fighter,fighter,mixed fighter,archer
+        [/ai]
+    [/multiplayer_side]
+
+    [multiplayer_side]
+        id=Random
+        name= _ "Random"
+        image="units/random-dice.png"
+        random_faction=yes
+    [/multiplayer_side]
+[/era]
+```
+
+</Step>
+
+<Step title="Add custom units (optional)">
+
+If your era uses unit types not in the core, define them in `.cfg` files under `units/` and include them before the `[era]` block:
+
+```wml _main.cfg with custom units
+#textdomain wesnoth-my_era
+
+# Load custom units first so they exist when the era references them
+{~add-ons/my_era/units}
+
+# Then load the era
+{~add-ons/my_era/era.cfg}
+```
+
+See [Defining Units with WML](/content/unit-definitions) for how to write unit type files.
+
+</Step>
+
+<Step title="Test in multiplayer">
+
+1. Place your add-on folder under `~/.local/share/wesnoth/2.x/data/add-ons/my_era/` (Linux) or the equivalent on your platform.
+2. Launch Wesnoth and navigate to **Multiplayer → Create Game**.
+3. Your era will appear in the **Era** drop-down.
+4. Start a local game against the AI to verify recruit lists, leaders, and AI behavior.
+
+<Tip>
+Enable the Wesnoth debug console (`--debug` flag or F1 in-game) to inspect unit stats, trigger events manually, and test edge cases quickly.
+</Tip>
+
+</Step>
+
+</Steps>
+
+---
+
+## The `[modification]` tag
+
+A `[modification]` block inside `[era]` applies game-rule changes to every game played with that era. This is useful for things like adjusting unit costs, enabling specific traits, or altering income.
+
+```wml modification tag
+[era]
+    id=era_forest_war
+    name= _ "Forest War"
+
+    [modification]
+        id=slower_income
+        name= _ "Reduced Income"
+        # Example: halve village income for all sides
+        [event]
+            name=turn 1
+            [lua]
+                code = <<
+                    -- custom game rule logic here
+                >>
+            [/lua]
+        [/event]
+    [/modification]
+
+    # ... factions ...
+[/era]
+```
+
+Modifications can also be standalone add-on entries (not nested in an era), allowing players to apply them to any era via the game setup screen.
+
+---
+
+## Era-specific WML events
+
+You can embed `[event]` blocks directly inside `[era]` to fire WML events in every game that uses the era. The built-in eras use this for the "quick 4-MP leaders" feature:
+
+```wml QUICK_4MP_LEADERS event (multiplayer.cfg)
+#define QUICK_4MP_LEADERS
+    [event]
+        name=prestart
+        [lua]
+            code = << wesnoth.require("multiplayer/eras.lua").quick_4mp_leaders(...) >>
+            [args]
+                {TRAIT_QUICK}
+            [/args]
+        [/lua]
+    [/event]
+#enddef
+```
+
+And to handle the turns-over tiebreaker:
+
+```wml TURNS_OVER_ADVANTAGE event (multiplayer.cfg)
+#define TURNS_OVER_ADVANTAGE
+    [event]
+        name=time over
+        [lua]
+            code = << wesnoth.require("multiplayer/eras.lua").turns_over_advantage() >>
+        [/lua]
+    [/event]
+#enddef
+```
+
+Common event names for era-level logic:
+
+| Event name | When it fires |
+|---|---|
+| `prestart` | Before the first turn, before `start` |
+| `start` | At the very beginning of the game |
+| `turn 1` | At the start of turn 1 |
+| `side turn` | Each time any side begins its turn |
+| `time over` | When the turn limit is reached |
+| `victory` | When a player wins |
+
+---
+
+## Complete era example
+
+This is a self-contained, ready-to-use era with two factions. Save it as `era.cfg` in your add-on.
+
+```wml complete era example
+#textdomain wesnoth-my_era
+
+[era]
+    id=era_forest_war
+    name= _ "Forest War"
+    description= _ "Two factions fight for the ancient woodland: elven scouts versus dwarven defenders."
+    type=hybrid
+
+    # Random faction option
+    [multiplayer_side]
+        id=Random
+        name= _ "Random"
+        image="units/random-dice.png"
+        random_faction=yes
+    [/multiplayer_side]
+
+    # Faction 1: Forest Elves
+    [multiplayer_side]
+        id=Forest Elves
+        name= _ "Forest Elves"
+        image="units/elves-wood/archer.png"
+        type=random
+        leader=Elvish Captain,Elvish Ranger,Elvish Druid,Elvish Sorceress
+        random_leader=Elvish Captain,Elvish Ranger,Elvish Druid
+        recruit=Elvish Fighter,Elvish Archer,Elvish Shaman,Elvish Scout,Wose
+        terrain_liked=Ff, Fa, Ss
+        description= _ "Masters of the forest. High defense in trees, strong ranged units."
+        [ai]
+            recruitment_pattern=fighter,archer,archer,healer,scout
+        [/ai]
+    [/multiplayer_side]
+
+    # Faction 2: Hill Dwarves
+    [multiplayer_side]
+        id=Hill Dwarves
+        name= _ "Hill Dwarves"
+        image="units/dwarves/steelclad.png"
+        type=random
+        leader=Dwarvish Steelclad,Dwarvish Thunderguard,Dwarvish Stalwart
+        random_leader=Dwarvish Steelclad,Dwarvish Thunderguard
+        recruit=Dwarvish Guardsman,Dwarvish Fighter,Dwarvish Ulfserker,Dwarvish Thunderer,Gryphon Rider
+        terrain_liked=Hh, Ha, Mm
+        description= _ "Tough mountain warriors. Excellent on hills, resistant to ranged fire."
+        [ai]
+            recruitment_pattern=fighter,fighter,fighter,mixed fighter,archer
+        [/ai]
+    [/multiplayer_side]
+
+    # Era-wide event: apply Quick trait to 4-MP leaders
+    [event]
+        name=prestart
+        [lua]
+            code = << wesnoth.require("multiplayer/eras.lua").quick_4mp_leaders(...) >>
+            [args]
+                {TRAIT_QUICK}
+            [/args]
+        [/lua]
+    [/event]
+
+    # Era-wide event: handle turns-over tiebreaker
+    [event]
+        name=time over
+        [lua]
+            code = << wesnoth.require("multiplayer/eras.lua").turns_over_advantage() >>
+        [/lua]
+    [/event]
+[/era]
+```
+
+<Note>
+The `{TRAIT_QUICK}` and `wesnoth.require("multiplayer/eras.lua")` references are only valid when your add-on depends on the core multiplayer scripts. If you omit the event blocks, the era still works — leaders just won't automatically receive the Quick trait and there will be no tiebreaker.
+</Note>
+
+---
+
+## Grouping units under a faction
+
+Factions do not have a dedicated "unit list" tag beyond `recruit=` and `leader=`. The unit types listed there must be defined somewhere that Wesnoth will load before the game begins.
+
+For add-on eras, the typical pattern is:
+
+1. Define your custom units in `.cfg` files under `units/`.
+2. Load them in `_main.cfg` before the era block using `{~add-ons/my_era/units}`.
+3. Reference their `id` values in `recruit=` and `leader=`.
+
+You can also reference core unit types directly — many add-on eras do this to avoid defining units from scratch.
+
+<CardGroup cols={2}>
+
+<Card title="Defining Units with WML" icon="file-code" href="/content/unit-definitions">
+  Learn how to write `[unit_type]` blocks with attacks, abilities, resistances, and animations.
+</Card>
+
+<Card title="Abilities and Attack Specials" icon="bolt" href="/content/abilities-and-attacks">
+  Reference for all built-in ability and weapon special macros you can use in your unit definitions.
+</Card>
+
+</CardGroup>

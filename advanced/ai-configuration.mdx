@@ -1,0 +1,410 @@
+---
+title: "AI Configuration"
+description: How to configure and customize the AI for scenarios in The Battle for Wesnoth, including parameters, goals, recruitment, and Lua AI.
+---
+
+The Wesnoth AI is configured through `[ai]` tags placed inside a `[side]` definition. Each side can have one or more `[ai]` blocks that are merged together, with later entries overriding earlier ones. All parameters ultimately resolve into **aspects**, which are the AI's runtime decision-making values.
+
+## The `[ai]` tag in `[side]`
+
+Place an `[ai]` tag inside a `[side]` block to configure that side's AI behavior. You can use simplified attribute syntax for scalar aspects:
+
+```cfg
+[side]
+    side=2
+    controller=ai
+    type=Orcish Warlord
+    canrecruit=yes
+    recruit=Orcish Grunt,Orcish Archer,Wolf Rider
+    gold=150
+
+    [ai]
+        aggression=0.7
+        caution=0.1
+        recruitment_pattern=fighter,fighter,archer
+        village_value=1.5
+    [/ai]
+[/side]
+```
+
+The `ai_algorithm` attribute selects a named AI configuration defined in `[ais]`. If omitted, the default AI (`ai_default_rca`) is used.
+
+```cfg
+[ai]
+    ai_algorithm=ai_default_rca
+    aggression=0.6
+[/ai]
+```
+
+<Note>
+Multiple `[ai]` tags within the same `[side]` are merged in order. The default configuration is always inserted first, and per-scenario parameters override it. This means you only need to specify values that differ from the defaults.
+</Note>
+
+## Built-in AI types
+
+Wesnoth ships with several named AI configurations defined in `data/ai/ais/`.
+
+<CardGroup cols={2}>
+  <Card title="Default AI (RCA)" icon="cpu">
+    `id=ai_default_rca` — The standard AI used in all mainline scenarios and multiplayer. Uses a Registered Candidate Action (RCA) evaluation loop to choose the highest-scoring action each turn.
+  </Card>
+  <Card title="Experimental AI" icon="flask">
+    `id=experimental_ai` — Nearly identical to the default AI, reserved for future development. Uses recruit rushers and castle-switching candidate actions instead of the standard recruitment CA.
+  </Card>
+  <Card title="Idle AI" icon="pause">
+    `id=idle_ai` — Does nothing. Useful for neutral sides or scripted scenarios where you want full WML control over a side's actions.
+  </Card>
+</CardGroup>
+
+The idle AI is defined as:
+
+```cfg
+[ai]
+    id=idle_ai
+    description="Dev AI: Idle AI"
+    hidden=yes
+    [stage]
+        name=empty
+    [/stage]
+[/ai]
+```
+
+## Difficulty levels via aspect parameters
+
+Wesnoth does not have a built-in difficulty multiplier. Instead, difficulty is implemented by defining separate `[ai]` blocks with `turns=` or `time_of_day=` filters, or by using scenario-level `[difficulty]` variables to swap aspect values.
+
+The most practical approach is to give each difficulty level its own `[side]` or conditional `[ai]` block:
+
+```cfg
+# Easy difficulty: passive AI
+[ai]
+    aggression=0.3
+    caution=0.5
+    village_value=0.8
+    leader_aggression=-6.0
+[/ai]
+```
+
+```cfg
+# Hard difficulty: aggressive AI
+[ai]
+    aggression=0.9
+    caution=0.1
+    village_value=1.5
+    leader_aggression=0.0
+    recruitment_diversity=3.0
+[/ai]
+```
+
+## AI aspects (parameters)
+
+Aspects are the core tunable values of the AI. The source of truth is `data/schema/ai/aspect_simple.cfg` and `data/ai/utils/default_config.cfg`.
+
+### Scalar aspects
+
+| Aspect | Type | Default | Description |
+|--------|------|---------|-------------|
+| `aggression` | real | `0.4` | How willing the AI is to attack when outnumbered or at a disadvantage. Higher values = more attacks. |
+| `caution` | real | `0.25` | How much the AI avoids putting units at risk. Higher values = more cautious movement. |
+| `leader_aggression` | real | `-4.0` | Aggression modifier applied specifically to the leader unit. Negative values make the leader very reluctant to attack. |
+| `leader_value` | real | `3.0` | How much extra weight the AI assigns to protecting its leader. |
+| `village_value` | real | `1.0` | How valuable capturing villages is relative to combat. |
+| `retreat_factor` | real | `0.25` | Threshold below which a unit retreats. Units with HP less than `retreat_factor * max_hp` will prefer to retreat. |
+| `retreat_enemy_weight` | real | `1.0` | Weighting for enemy threats when calculating retreat decisions. |
+| `scout_village_targeting` | real | `3` | Number of villages a scout is expected to capture, used in scouting allocation. |
+| `recruitment_diversity` | real | `2.0` | Controls how varied the AI's recruitment choices are. |
+| `recruitment_randomness` | int | `50` | Amount of random noise added to recruitment decisions (0–100). |
+
+### Boolean aspects
+
+| Aspect | Default | Description |
+|--------|---------|-------------|
+| `passive_leader` | `no` | If `yes`, the leader stays on the keep and does not move to attack. |
+| `passive_leader_shares_keep` | `no` | If `yes` and `passive_leader=yes`, the leader will move off keep to let allies recruit but won't attack. |
+| `leader_ignores_keep` | `no` | If `yes`, the leader is free to roam the map like any other unit. |
+| `allow_ally_villages` | `no` | If `yes`, the AI will not avoid capturing villages owned by allied sides. |
+| `support_villages` | `no` | If `yes`, the AI considers village-defense utility when moving units. |
+| `simple_targeting` | `no` | Disables advanced threat analysis and uses a simpler targeting algorithm. |
+
+### List aspects
+
+| Aspect | Type | Description |
+|--------|------|-------------|
+| `recruitment_pattern` | string list | Ordered list of unit roles to recruit in rotation, e.g. `fighter,archer,scout`. |
+| `recruitment_more` | string list | Additional unit types to add to the recruitment pool beyond the scenario's `recruit=` list. |
+| `advancements` | string list | Unit advancement types the AI should prefer when levelling up. |
+
+## Recruitment instructions
+
+For fine-grained recruitment control, use the `[recruitment_instructions]` aspect with `[recruit]`, `[pattern]`, `[total]`, and `[limit]` sub-tags:
+
+```cfg
+[ai]
+    [recruitment_instructions]
+        [recruit]
+            type=Spearman
+            number=2
+            importance=10
+        [/recruit]
+        [recruit]
+            type=Bowman
+            number=1
+            importance=5
+        [/recruit]
+        [limit]
+            type=Spearman
+            max=4
+        [/limit]
+    [/recruitment_instructions]
+[/ai]
+```
+
+Fields for `[recruit]` / `[pattern]` / `[total]` (from `data/schema/ai/recruitment.cfg`):
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `type` | string | The unit type ID to recruit. |
+| `number` | int | How many of this unit to aim for. |
+| `importance` | int | Priority weight relative to other entries. |
+| `leader_id` | string | Restrict this recruitment instruction to a specific leader. |
+| `blocker` | bool | If `yes`, this entry blocks other recruitment until satisfied. |
+| `total` | bool | (`[recruit]` only) If `yes`, `number` is a total cap rather than per-turn count. |
+| `pattern` | bool | (`[recruit]` only) Treat as a recruitment pattern rather than a target number. |
+
+## Goals
+
+Goals tell the AI to assign higher priority to attacking or protecting specific units or locations. They are placed directly inside `[ai]`.
+
+### Goal types
+
+| `name=` | `[criteria]` filter | Description |
+|---------|---------------------|-------------|
+| `target` | unit filter | Attack units matching the criteria with elevated priority. |
+| `target_unit` | unit filter | Same as `target`; preferred modern form. |
+| `target_location` | location filter | Move towards and capture specific hexes. |
+| `protect_unit` | unit filter | Protect friendly units matching the criteria. |
+| `protect_my_unit` | unit filter | Same as `protect_unit` but only applies to own-side units. |
+| `protect_location` | location filter | Defend specific hexes. |
+
+```cfg
+[ai]
+    # Strongly prioritize attacking the enemy leader
+    [goal]
+        name=target
+        value=5.0
+        [criteria]
+            canrecruit=yes
+            side=2
+        [/criteria]
+    [/goal]
+
+    # Protect your own healer units
+    [goal]
+        name=protect_unit
+        value=3.0
+        protect_radius=5
+        [criteria]
+            ability=heals
+            side=1
+        [/criteria]
+    [/goal]
+
+    # Capture a key location
+    [goal]
+        name=target_location
+        value=2.0
+        [criteria]
+            x=14
+            y=8
+        [/criteria]
+    [/goal]
+[/ai]
+```
+
+The `value` attribute sets the priority weight — higher values make the goal more important relative to the AI's default move-scoring. The `protect_radius` on protect goals tells the AI how far from the target to consider a unit "in danger."
+
+<Tip>
+The `turns=` and `time_of_day=` filters work on goals too. Use `turns=1-5` to have the AI rush aggressively in the early game, then shift to a defensive posture.
+</Tip>
+
+## The leader goal aspect
+
+Use `[leader_goal]` to send the AI's leader to a specific map coordinate instead of staying on the keep:
+
+```cfg
+[ai]
+    [leader_goal]
+        x=20
+        y=15
+        max_risk=0.4
+        auto_remove=yes
+    [/leader_goal]
+[/ai]
+```
+
+| Key | Description |
+|-----|-------------|
+| `x`, `y` | Target hex coordinates. |
+| `max_risk` | Maximum acceptable risk ratio for the leader to move (0.0–1.0). |
+| `auto_remove` | If `yes`, remove the goal once the leader reaches it. |
+
+## The `[stage]` tag
+
+Stages divide the AI turn into sequential phases. The default AI uses a single stage with the `candidate_action_evaluation_loop` name:
+
+```cfg
+[ai]
+    [stage]
+        id=main_loop
+        name=ai_default_rca::candidate_action_evaluation_loop
+        # candidate_action tags go here
+    [/stage]
+[/ai]
+```
+
+## Candidate actions
+
+Candidate actions (CAs) are the building blocks of the RCA AI. Each turn, every CA's `evaluation()` function returns a score; the CA with the highest score is executed. This continues until all CAs return 0.
+
+The default AI's candidate actions (from `data/ai/ais/ai_default_rca.cfg`) in priority order:
+
+```cfg
+[stage]
+    id=main_loop
+    name=ai_default_rca::candidate_action_evaluation_loop
+    {AI_CA_GOTO}
+    {AI_CA_RETREAT_INJURED}
+    {AI_CA_SPREAD_POISON}
+    {AI_CA_RECRUITMENT}
+    {AI_CA_MOVE_LEADER_TO_GOALS}
+    {AI_CA_MOVE_LEADER_TO_KEEP}
+    {AI_CA_HIGH_XP_ATTACK}
+    {AI_CA_COMBAT}
+    {AI_CA_PLACE_HEALERS}
+    {AI_CA_HEALING}
+    {AI_CA_VILLAGES}
+    {AI_CA_MOVE_TO_TARGETS}
+    {AI_CA_LEADER_SHARES_KEEP}
+    {AI_CA_MOVE_TO_ANY_ENEMY}
+[/stage]
+```
+
+### Adding a Lua candidate action
+
+You can inject a custom Lua CA into the loop using `engine=lua` and providing a `location=` to an external Lua file:
+
+```cfg
+[ai]
+    [stage]
+        name=ai_default_rca::candidate_action_evaluation_loop
+        id=ca_loop
+        [candidate_action]
+            engine=lua
+            name=my_custom_ca
+            id=my_custom_ca
+            location="my_addon/ai/my_ca.lua"
+        [/candidate_action]
+    [/stage]
+[/ai]
+```
+
+The Lua file must return a table with `evaluation()` and `execution()` methods:
+
+```lua
+local my_ca = {}
+
+function my_ca:evaluation()
+    -- Return a score > 0 to run, 0 to skip.
+    -- Scores above 100000 run before most built-in CAs.
+    if wesnoth.units.find({ side = wesnoth.current.side, moves = true })[1] then
+        return 50000
+    end
+    return 0
+end
+
+function my_ca:execution()
+    local units = wesnoth.units.find({ side = wesnoth.current.side, moves = true })
+    if units[1] then
+        ai.move_full(units[1], units[1].x, units[1].y)
+    end
+end
+
+return my_ca
+```
+
+## Lua AI engine (inline)
+
+For more complex AI logic, define an `[engine]` block with inline Lua code and reference its methods from `[stage]` and `[candidate_action]` tags:
+
+```cfg
+[ai]
+    [engine]
+        name=lua
+        code=<<
+local my_ai = {}
+
+function my_ai:candidate_action_evaluation_hello()
+    wesnoth.interface.add_chat_message("Evaluating...")
+    return 42
+end
+
+function my_ai:candidate_action_execution_hello(cfg)
+    wesnoth.interface.add_chat_message("Executing!")
+end
+
+return my_ai
+        >>
+    [/engine]
+    [stage]
+        name=ai_default_rca::candidate_action_evaluation_loop
+        id=ca_loop
+        [candidate_action]
+            engine=lua
+            name=first_CA
+            id=first_CA
+            evaluation="return (...):candidate_action_evaluation_hello()"
+            execution="(...):candidate_action_execution_hello()"
+        [/candidate_action]
+    [/stage]
+[/ai]
+```
+
+The `(...)` in the evaluation/execution strings refers to the AI object returned by `code=`. Use this pattern when you want AI behavior defined entirely in WML-embedded Lua without external files.
+
+## Micro AIs
+
+Micro AIs are high-level AI behaviors implemented in Lua and activated with the `[micro_ai]` tag. They handle common scenario patterns like guards, patrols, and animal movement.
+
+```cfg
+[ai]
+    [micro_ai]
+        ai_type=stationed_guardian
+        [filter]
+            id=troll_guardian
+        [/filter]
+        distance=3
+        station_x=10
+        station_y=8
+    [/micro_ai]
+[/ai]
+```
+
+Available `ai_type` values include: `wolves`, `wolves_multipacks`, `big_animals`, `forest_animals`, `herding`, `hunter`, `swarm`, `assassin`, `bottleneck_defense`, `fast_ai`, `goto`, `return_guardian`, `stationed_guardian`, `coward`, `zone_guardian`, `hang_out`, `healer_support`, `lurkers`, `messenger_escort`, `patrol`, `protect_unit`, `recruit_random`, `recruit_rushers`, `simple_attack`.
+
+<Warning>
+Micro AIs inject their own candidate actions at high priority scores (typically 300000). Be careful when combining multiple Micro AIs on the same side — their CAs may conflict or prevent the default AI from acting.
+</Warning>
+
+## Avoiding hexes
+
+Use the `avoid` aspect to prevent the AI from moving units into specific terrain or locations:
+
+```cfg
+[ai]
+    [avoid]
+        terrain=Ww,Ss
+    [/avoid]
+[/ai]
+```
+
+This accepts any standard location/terrain filter. The AI will treat matching hexes as impassable when planning moves.

@@ -1,0 +1,121 @@
+{
+  "projectType": "general",
+  "projectName": "The Battle for Wesnoth",
+  "projectDescription": "An open-source, turn-based tactical strategy game with a high fantasy theme, featuring singleplayer campaigns, online multiplayer, a built-in map editor, and extensive modding support via WML and Lua scripting.",
+  "theme": "almond",
+  "primaryColor": "#e2c480",
+  "lightColor": "#565453",
+  "darkColor": "#b4b2aa",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Playing the Game",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Gameplay",
+            "pages": [
+              "gameplay/basics",
+              "gameplay/units-and-combat",
+              "gameplay/terrain-and-movement",
+              "gameplay/factions"
+            ]
+          },
+          {
+            "group": "Campaigns & Multiplayer",
+            "pages": [
+              "campaigns/overview",
+              "multiplayer/playing-online",
+              "multiplayer/hosting-server"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/preferences",
+              "configuration/hotkeys"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Creating Content",
+        "groups": [
+          {
+            "group": "Modding Overview",
+            "pages": [
+              "modding/introduction",
+              "modding/wml-basics",
+              "modding/lua-scripting"
+            ]
+          },
+          {
+            "group": "Map & Scenario Editor",
+            "pages": [
+              "editor/using-the-editor",
+              "editor/terrain-and-maps",
+              "editor/scenarios"
+            ]
+          },
+          {
+            "group": "Units & Factions",
+            "pages": [
+              "content/unit-definitions",
+              "content/abilities-and-attacks",
+              "content/creating-factions"
+            ]
+          },
+          {
+            "group": "AI & Advanced Topics",
+            "pages": [
+              "advanced/ai-configuration",
+              "advanced/multiplayer-add-ons",
+              "advanced/publishing-add-ons"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/building-from-source",
+              "contributing/code-guidelines",
+              "contributing/translations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Turn-based tactical combat with hex-grid maps",
+    "Rich singleplayer campaigns with high-fantasy storytelling",
+    "Online and local multiplayer with hotseat and network play",
+    "Built-in map and scenario editor",
+    "Extensive modding support via WML (Wesnoth Markup Language) and Lua scripting",
+    "19+ diverse factions with unique unit trees and abilities",
+    "Add-on system for community-created campaigns, eras, and maps",
+    "AI system with configurable behavior for skirmish and campaign use",
+    "Cross-platform: Windows, macOS, Linux, iOS, Android",
+    "Fully open-source under GPL v2+"
+  ],
+  "publicApiSurface": [
+    "WML [unit_type] definition blocks",
+    "WML [scenario] and [campaign] definition blocks",
+    "WML [event] system for scripted events",
+    "Lua wesnoth.* API (wesnoth.units, wesnoth.map, wesnoth.sides, etc.)",
+    "Lua helper module (wesnoth/lua/helper.lua)",
+    "Lua on_event system (data/lua/on_event.lua)",
+    "WML macros system (data/core/macros/)",
+    "Map editor tool API",
+    "AI configuration via [ai] WML blocks and Lua AI kernels",
+    "Add-on/campaign packaging via .pbl files",
+    "wesnothd multiplayer server binary",
+    "campaignd add-on server binary"
+  ]
+}

@@ -1,0 +1,294 @@
+---
+title: "Hotkeys and Key Bindings"
+description: "Complete hotkey reference for The Battle for Wesnoth, including default bindings for gameplay, the map editor, and replay controls, plus instructions for customizing key bindings."
+---
+
+Wesnoth uses a set of default hotkeys defined in `data/core/hotkeys.cfg`. All bindings can be remapped through the in-game Preferences dialog. This page documents the built-in defaults.
+
+<Note>
+On macOS, `Ctrl` is replaced by `Cmd` for most hotkeys. Platform-specific differences are noted in the tables below.
+</Note>
+
+---
+
+## Customizing hotkeys
+
+<Steps>
+  <Step title="Open Preferences">
+    From the title screen or in-game, open **Preferences** (`Ctrl+P` on Linux/Windows, `Cmd+,` on macOS).
+  </Step>
+  <Step title="Select the Hotkeys tab">
+    Click the **Hotkeys** tab in the Preferences dialog.
+  </Step>
+  <Step title="Find the action to rebind">
+    Scroll through the list or use the search box to find the action you want to change.
+  </Step>
+  <Step title="Assign a new key">
+    Click the action's row, then press the key or key combination you want to assign. Existing bindings for that key will be shown so you can resolve conflicts.
+  </Step>
+  <Step title="Save">
+    Close the dialog. The new binding is saved to the preferences file immediately.
+  </Step>
+</Steps>
+
+<Tip>
+To reset all hotkeys to their defaults, delete the `[hotkey]` blocks from the `preferences` file, or use the **Reset to defaults** button in the Hotkeys tab if available in your version.
+</Tip>
+
+---
+
+## General and navigation hotkeys
+
+These hotkeys work from the title screen and in most game contexts.
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Open help | `F1` | Open the in-game help browser |
+| Help tip | `F10` | Show a help tip overlay |
+| Open preferences | `Ctrl+P` / `Cmd+,` | Open the Preferences dialog |
+| Quit to desktop | `Ctrl+Q` (Linux/Windows) | Exit Wesnoth |
+| Scroll up | `↑` | Scroll the map up |
+| Scroll down | `↓` | Scroll the map down |
+| Scroll left | `←` | Scroll the map left |
+| Scroll right | `→` | Scroll the map right |
+| Search | `/` | Search for a unit or location on the map |
+| Open console | `` ` `` | Open the Lua console (debug builds) |
+| Change language | `L` | Open the language selection dialog |
+
+---
+
+## In-game hotkeys
+
+### Unit actions
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Select / move / attack | Left click | Select a unit, move it, or initiate combat |
+| Deselect hex | Right click | Deselect the current unit or cancel a move |
+| End unit turn | `Space` | End the selected unit's turn without moving |
+| Hold position | `Shift+Space` | Mark the unit to hold its current hex |
+| Undo | `U` | Undo the last move |
+| Redo | `R` | Redo an undone move |
+| Cycle to next unit | `N` | Select the next unit with actions remaining |
+| Cycle to previous unit | `Shift+N` | Select the previous unit with actions remaining |
+| Describe unit | `D` | Show the unit's description and stats |
+| Rename unit | `Ctrl+N` / `Cmd+N` | Rename the selected unit |
+| Unit list | `Alt+U` | Show a list of all your units |
+| Go to leader | `L` | Center the map on your leader unit |
+| End turn | `Ctrl+Space` / `Alt+Space` (macOS) | End your entire turn |
+
+### Recruitment and recall
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Recruit | `Ctrl+R` / `Cmd+R` | Open the recruit dialog |
+| Recall | `Alt+R` | Open the recall dialog |
+| Repeat last recruit | `Ctrl+Alt+R` / `Cmd+Alt+R` | Recruit the same unit type as last time |
+
+### View and information
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Zoom in | `=` or `+` | Zoom in on the map |
+| Zoom out | `-` | Zoom out on the map |
+| Reset zoom | `0` | Return to the default zoom level |
+| Toggle fullscreen | `Ctrl+F` / `Cmd+F` | Toggle fullscreen mode |
+| Toggle grid | `Ctrl+G` / `Cmd+G` | Toggle the hex grid overlay |
+| Toggle ellipses | `Ctrl+E` / `Cmd+E` | Toggle unit ellipses (team-colored circles) |
+| Show enemy moves | `Ctrl+V` / `Cmd+V` | Highlight all hexes reachable by enemy units |
+| Show best enemy moves | `Ctrl+B` / `Cmd+B` | Highlight the best possible enemy attack hexes |
+| Statistics | `S` | Show battle statistics for this scenario |
+| Status table | `Alt+S` | Show the side-by-side status table |
+| Scenario objectives | `Ctrl+J` / `Cmd+J` | Show the scenario objectives |
+| Chat log | `Alt+C` | Show the in-game chat history |
+| Clear messages | `Ctrl+X` / `Cmd+X` | Clear the in-game chat messages |
+
+### Map and labels
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Label terrain (personal) | `Alt+L` | Add a personal label to a hex |
+| Label terrain (team) | `Ctrl+L` / `Cmd+L` | Add a team-visible label to a hex |
+| Clear labels | `Ctrl+C` / `Cmd+C` | Clear all map labels |
+| Describe terrain | `Ctrl+T` / `Cmd+T` | Show terrain description for the hovered hex |
+| Update shroud | `Shift+S` | Manually update the fog of war |
+
+### Save and load
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Save game | `Ctrl+S` / `Cmd+S` | Save the current game |
+| Load game | `Ctrl+O` / `Cmd+O` | Open the load game dialog |
+
+### Chat (multiplayer)
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Message all | `M` | Send a chat message to all players |
+| Message team | `Ctrl+M` / `Cmd+M` | Send a chat message to allies only |
+| Message all (broadcast) | `Alt+M` | Broadcast a message to all observers and players |
+| Mute | `Ctrl+Alt+M` / `Cmd+Alt+M` | Mute or unmute audio |
+
+### Debug commands
+
+These commands are available when the game is launched with `--debug` (`-d`).
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Command console | `:` | Open the in-game command console |
+| Create unit | `Shift+C` | Open unit creation dialog |
+| Change side | `Shift+U` | Change which side is currently active |
+| Kill unit | `Shift+K` | Instantly kill the selected unit |
+| Teleport unit | `Shift+T` | Teleport the selected unit to another hex |
+| AI formula tester | `F` | Open the AI formula testing tool |
+| Reload WML (title screen) | `F5` | Reload all WML data |
+
+---
+
+## Whiteboard (planning mode) hotkeys
+
+The whiteboard lets you plan moves before executing them, useful in multiplayer.
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Toggle whiteboard | `P` | Enable or disable planning mode |
+| Execute planned action | `Y` | Execute the next planned action |
+| Execute all planned actions | `Ctrl+Y` | Execute all queued planned actions |
+| Delete planned action | `H` | Remove the current planned action |
+| Move action up | `PageUp` | Move an action earlier in the queue |
+| Move action down | `PageDown` | Move an action later in the queue |
+| Mark unit as supposed dead | `I` | Mark a unit as dead in the planning view |
+
+---
+
+## Replay controls
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Continue replay | `T` | Continue playback to the next action |
+
+<Note>
+Additional replay controls (play, pause, step forward/back) are available through the replay toolbar that appears during replay playback, not as remappable hotkeys.
+</Note>
+
+---
+
+## Map editor hotkeys
+
+<Info>
+Launch the editor directly with `wesnoth --editor` or press `E` on the title screen.
+</Info>
+
+### Tools and brushes
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Tool: Paint | `P` | Select the terrain paint tool |
+| Tool: Fill | `F` | Select the bucket fill tool |
+| Tool: Select | `S` | Select the selection tool |
+| Next tool | `N` | Cycle to the next available tool |
+| Brush size 1 | `1` | Use the single-hex brush |
+| Brush size 2 | `2` | Use the 7-hex brush |
+| Brush size 3 | `3` | Use the 19-hex brush |
+| Brush NW–SE | `4` | Use the NW–SE line brush |
+| Brush SW–NE | `5` | Use the SW–NE line brush |
+| Next brush | `B` | Cycle to the next brush shape |
+| Default brush | `Alt+B` | Reset to the default brush |
+| Swap terrain palette | `X` | Swap the foreground and background terrain |
+| Fill selection | `Shift+F` | Fill the selection with the current terrain |
+| Randomize selection | `Shift+R` | Fill the selection with random terrain variants |
+
+### File operations
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Save map | `Ctrl+S` / `Cmd+S` | Save the current map |
+| Save map as | `Ctrl+Shift+S` / `Cmd+Shift+S` | Save the map under a new name |
+| Save scenario as | `Ctrl+Alt+S` / `Cmd+Alt+S` | Save the current scenario under a new name |
+| Save all | `Alt+S` | Save all open maps |
+| New map | `Ctrl+M` / `Cmd+M` | Create a new map |
+| New scenario | `Ctrl+Shift+N` / `Cmd+Shift+N` | Create a new scenario |
+| Load map | `Ctrl+O` / `Cmd+O` | Open an existing map |
+| Close map | `Alt+W` | Close the current map tab |
+| Map screenshot | `Alt+Shift+S` | Save a screenshot of the full map |
+
+### Edit operations
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Undo | `Ctrl+Z` / `Cmd+Z` | Undo the last edit |
+| Cut | `Ctrl+X` / `Cmd+X` | Cut the selection |
+| Copy | `Ctrl+C` / `Cmd+C` | Copy the selection |
+| Paste | `Ctrl+V` / `Cmd+V` | Paste the clipboard |
+| Select all | `Ctrl+A` / `Cmd+A` | Select the entire map |
+| Invert selection | `Ctrl+I` / `Cmd+I` | Invert the current selection |
+| Rotate clipboard CW | `Ctrl+R` / `Cmd+R` | Rotate the clipboard contents clockwise |
+| Rotate clipboard CCW | `Ctrl+Shift+R` / `Cmd+Shift+R` | Rotate the clipboard contents counter-clockwise |
+
+### Map operations
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Resize map | `Alt+R` | Open the map resize dialog |
+| Generate map | `Alt+G` | Open the random map generator |
+| Apply mask | `Alt+A` | Apply a mask to the current map |
+| Create mask | `Alt+C` | Create a mask from the current map |
+| Refresh image cache | `Alt+F` | Reload all terrain images from disk |
+| Refresh editor | `Ctrl+D` / `Cmd+D` | Refresh the editor view |
+| Update terrain transitions | `T` | Recalculate terrain transition tiles |
+
+### Overlay and display
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Draw coordinates | `O` | Overlay hex coordinates on the map |
+| Draw terrain codes | `I` | Overlay terrain type codes on each hex |
+| Draw bitmap count | `Alt+T` | Show the number of bitmaps used per hex |
+
+### Add-on tools
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Edit add-on publish info | `A` | Open the add-on publishing metadata dialog |
+| Set add-on ID | `Alt+I` | Set the add-on identifier |
+| Edit unit | `Alt+Shift+U` | Open the unit editor |
+
+---
+
+## Title screen hotkeys
+
+| Action | Default Key | Description |
+|--------|------------|-------------|
+| Campaign | `C` | Go to the campaign selection screen |
+| Multiplayer | `M` | Go to the multiplayer lobby |
+| Editor | `E` | Launch the map editor |
+| Add-ons | `A` | Open the add-ons manager |
+| Cores | `K` | Open the cores manager |
+| Credits | `Space` | Show the credits screen |
+| Next tip | `→` | Show the next tip of the day |
+| Previous tip | `←` | Show the previous tip of the day |
+| Start multiplayer game | `Ctrl+G` / `Cmd+G` | Start the configured multiplayer game |
+
+---
+
+## Context-specific notes
+
+<AccordionGroup>
+  <Accordion title="Shift for accelerated mode">
+    Holding `Shift` during gameplay enables accelerated (turbo) mode, which speeds up all animations. Any hotkey that uses `Shift` as a modifier does **not** trigger turbo mode while being held — only a plain `Shift` hold activates it.
+  </Accordion>
+  <Accordion title="Mouse hotkeys">
+    | Action | Mouse button | Description |
+    |--------|-------------|-------------|
+    | Select / move / attack | Left click | Primary interaction with hexes and units |
+    | Deselect / cancel | Right click | Cancel current selection or action |
+    | Touch (mobile/stylus) | Touch / tap | Equivalent to a left click |
+    | Double tap | Double tap | Equivalent to select + move |
+  </Accordion>
+  <Accordion title="Multiplayer server connection">
+    Pressing `Ctrl+W` / `Cmd+W` disconnects from the multiplayer server (quit command). In the lobby this closes the connection; in a game it exits to the title screen.
+  </Accordion>
+  <Accordion title="Surrender">
+    `Ctrl+Shift+S` triggers an immediate surrender in the current scenario. This is distinct from saving (`Ctrl+S`) and requires both Ctrl and Shift to prevent accidental activation.
+  </Accordion>
+</AccordionGroup>

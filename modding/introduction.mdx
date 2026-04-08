@@ -1,0 +1,256 @@
+---
+title: "Introduction to Modding"
+description: "Learn what you can mod in The Battle for Wesnoth, how add-ons are packaged and distributed, and how to set up your first add-on."
+---
+
+The Battle for Wesnoth is designed from the ground up to be modifiable. Almost everything you see in the game — campaigns, maps, units, factions, music, and artwork — is defined in plain text files that you can read, copy, and extend. The add-on system gives you a structured way to package and distribute your work to other players.
+
+## What you can mod
+
+<CardGroup cols={2}>
+  <Card title="Campaigns" icon="book-open">
+    Write multi-scenario stories with custom units, dialogue, events, and branching narratives. Campaigns are the most expressive type of add-on.
+  </Card>
+  <Card title="Eras and factions" icon="shield">
+    Define new multiplayer eras with custom factions, races, unit trees, and recruit lists. Eras appear in the multiplayer lobby.
+  </Card>
+  <Card title="Maps and scenarios" icon="map">
+    Create standalone multiplayer maps or single scenarios using the built-in map editor and WML configuration.
+  </Card>
+  <Card title="Unit types" icon="sword">
+    Define new unit types with custom stats, attacks, abilities, animations, and advancement trees using WML unit files.
+  </Card>
+  <Card title="Modifications" icon="wrench">
+    Ship gameplay tweaks that apply globally — rule changes, AI improvements, new abilities — without being tied to a specific campaign or era.
+  </Card>
+  <Card title="Music and art" icon="image">
+    Replace or supplement the game's music tracks, unit sprites, terrain tiles, portraits, and interface graphics.
+  </Card>
+</CardGroup>
+
+## The add-on system
+
+All Wesnoth mods are packaged as **add-ons** — self-contained directories published to the add-on server at `add-ons.wesnoth.org`. Players browse, install, and update add-ons from inside the game without leaving the client.
+
+Each add-on is a single directory whose name matches the add-on's ID. The game loads every add-on it finds in the user data directory by merging the WML they contain into the global configuration tree.
+
+### Add-on directory structure
+
+```
+My_Addon/                   # add-on root; name must match the add-on ID
+├── _main.cfg               # entry point — required
+├── _server.pbl             # publishing metadata for the add-on server
+├── scenarios/              # .cfg files for each scenario
+├── maps/                   # .map files for the map editor
+├── units/                  # unit type definitions
+├── images/                 # sprites, portraits, terrain tiles
+│   └── units/
+├── sounds/                 # custom sound effects (.ogg)
+├── music/                  # custom music tracks (.ogg)
+└── lua/                    # Lua scripts
+```
+
+The game searches for `_main.cfg` first. Everything else your add-on needs is either included from that file or placed under a standard subdirectory the engine discovers automatically (such as `images/` and `sounds/`).
+
+### The `_main.cfg` entry point
+
+`_main.cfg` is the root of your WML tree. The game loads it once at startup and follows any `{FILENAME}` or `{directory/}` include directives it contains. Here is the structure used by the game's own `data/_main.cfg`:
+
+```wml
+#textdomain wesnoth
+
+{themes/}
+
+{core/}
+
+#ifdef MULTIPLAYER
+{multiplayer/}
+#endif
+
+{multiplayer/eras.cfg}
+
+{campaigns/}
+
+{modifications.cfg}
+
+[textdomain]
+    name="wesnoth"
+[/textdomain]
+```
+
+Your add-on's `_main.cfg` typically registers a `[campaign]`, `[era]`, or top-level `[modification]` block, then uses `{directory/}` includes to pull in scenarios, units, and other assets:
+
+```wml
+#textdomain my-addon
+
+[campaign]
+    id=My_Campaign
+    name= _ "My Campaign"
+    first_scenario=01_intro
+    define=MY_CAMPAIGN
+[/campaign]
+
+#ifdef MY_CAMPAIGN
+{campaigns/My_Addon/scenarios}
+[units]
+    {campaigns/My_Addon/units}
+[/units]
+[binary_path]
+    path=data/campaigns/My_Addon
+[/binary_path]
+#endif
+```
+
+## Campaigns, eras, and modifications
+
+<AccordionGroup>
+  <Accordion title="Campaigns">
+    A campaign is a sequence of linked scenarios connected by a `[campaign]` block. The player selects a campaign from the main menu, picks a difficulty, and plays through scenarios in order. Campaigns may include custom units, a private textdomain for translations, and story screens between scenarios.
+
+    Key attributes in `[campaign]`:
+    - `id` — unique identifier, also the `define=` symbol activated during play
+    - `first_scenario` — the `id` of the first scenario to load
+    - `define` — a preprocessor symbol set when this campaign is active; use `#ifdef` guards to keep campaign content from polluting other game modes
+  </Accordion>
+  <Accordion title="Eras">
+    An era appears in the multiplayer lobby and defines which factions and units are available in a match. It contains one or more `[era]` blocks each listing `[multiplayer_side]` entries with recruit lists and faction flavour.
+  </Accordion>
+  <Accordion title="Modifications">
+    A modification is a global tweak loaded for all game modes. It is registered in `modifications.cfg` via a `[modification]` block and can add events, change rules, or alter the AI without being tied to a campaign or era.
+  </Accordion>
+</AccordionGroup>
+
+## Tools you need
+
+- **A text editor** — any editor works. Editors with WML syntax highlighting (such as VS Code with a WML extension, or gedit with the Wesnoth highlighting file) make editing easier.
+- **The in-game map editor** — accessible from the main menu under "Map Editor". Generates `.map` files you save into your add-on's `maps/` directory.
+- **The game itself** — run your scenario directly with `--scenario <id>` on the command line, or use the debug console (`~` in-game) to reload WML after edits.
+
+<Tip>
+Launch Wesnoth with `--debug` to unlock the debug console and the "Load WML" command, which lets you reload changed files without restarting the game.
+</Tip>
+
+## Setting up your first add-on
+
+<Steps>
+  <Step title="Find the user data directory">
+    Wesnoth stores user content in a platform-specific directory:
+
+    <Tabs>
+      <Tab title="Linux">
+        ```
+        ~/.local/share/wesnoth/<version>/
+        ```
+      </Tab>
+      <Tab title="macOS">
+        ```
+        ~/Library/Application Support/Wesnoth_<version>/
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```
+        %APPDATA%\Wesnoth<version>\
+        ```
+      </Tab>
+    </Tabs>
+
+    Add-ons live in the `data/add-ons/` subdirectory of this path.
+  </Step>
+  <Step title="Create the add-on directory">
+    Create a new folder inside `data/add-ons/`. The folder name is your add-on's ID. Use underscores instead of spaces:
+
+    ```
+    data/add-ons/My_First_Addon/
+    ```
+  </Step>
+  <Step title="Create `_main.cfg`">
+    Create `_main.cfg` in your add-on root. At minimum, register a `[campaign]` block:
+
+    ```wml
+    #textdomain my-first-addon
+
+    [campaign]
+        id=My_First_Addon
+        name= _ "My First Add-on"
+        abbrev= _ "MFA"
+        define=MY_FIRST_ADDON
+        first_scenario=01_start
+        description= _ "A short tutorial campaign."
+        rank=900
+    [/campaign]
+
+    #ifdef MY_FIRST_ADDON
+    {campaigns/My_First_Addon/scenarios}
+    #endif
+    ```
+  </Step>
+  <Step title="Create a scenario file">
+    Create `scenarios/01_start.cfg` with a minimal scenario:
+
+    ```wml
+    [scenario]
+        id=01_start
+        name= _ "Chapter One"
+        map_data="Gg, Gg, Gg
+Gg, 1 Gg, 2 Gg
+Gg, Gg, Gg"
+        turns=10
+
+        [side]
+            side=1
+            controller=human
+            name= _ "Player"
+            gold=100
+        [/side]
+
+        [side]
+            side=2
+            controller=ai
+            name= _ "Enemy"
+            gold=50
+        [/side]
+
+        [event]
+            name=start
+            [message]
+                speaker=narrator
+                message= _ "Welcome to your first scenario!"
+            [/message]
+        [/event]
+    [/scenario]
+    ```
+  </Step>
+  <Step title="Launch and test">
+    Start Wesnoth and select your campaign from the main menu under "Campaign". If the campaign does not appear, check for WML errors in the game's log output or the in-game error dialog.
+  </Step>
+</Steps>
+
+## The add-on server
+
+The official add-on server hosts thousands of community-created campaigns, eras, maps, and modifications. You can browse and install them from inside the game:
+
+1. From the main menu, choose **Add-ons**.
+2. Browse or search by name, type, and rating.
+3. Click an add-on to read its description, then click **Install**.
+
+Installed add-ons are downloaded into `data/add-ons/` automatically.
+
+### Publishing your add-on
+
+To publish your add-on, create a `_server.pbl` file in your add-on root:
+
+```ini
+title="My First Add-on"
+author="YourName"
+description="A short tutorial campaign."
+version="0.1.0"
+type=campaign
+icon=images/icon.png
+passphrase="choose-a-secret-passphrase"
+```
+
+Then use **Add-ons → Upload** in the game to push your add-on to the server. The passphrase protects subsequent updates.
+
+<Note>
+The add-on server requires a connection to `add-ons.wesnoth.org` on port 15006. If you are behind a firewall, ensure that port is open.
+</Note>
